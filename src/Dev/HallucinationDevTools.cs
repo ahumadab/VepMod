@@ -96,6 +96,8 @@ public sealed class HallucinationDevTools : MonoBehaviour
         if (Pressed(KeyCode.Home, true)) SpawnPhotoCamera(PhotoLens.ManorValuable);
         if (Pressed(KeyCode.End)) ReplaceNearestFilm(Film.Capacity);
         if (Pressed(KeyCode.End, true)) ReplaceNearestFilm(0);
+        if (Pressed(KeyCode.PageUp)) ShockNearestPhotoCamera(false);
+        if (Pressed(KeyCode.PageUp, true)) ShockNearestPhotoCamera(true);
         if (Pressed(KeyCode.PageDown)) LOG.Info($"DevTools: altered look now {LensStare.SwitchAlteredLook()}.");
 
         _nearestRefreshTimer -= Time.deltaTime;
@@ -614,6 +616,30 @@ public sealed class HallucinationDevTools : MonoBehaviour
         LOG.Info($"DevTools: Film of {photoCamera.DebugName} set to {photosLeft}/{Film.Capacity}.");
     }
 
+    private static void ShockNearestPhotoCamera(bool destroying)
+    {
+        if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+
+        var photoCamera = NearestPhotoCamera();
+        if (photoCamera == null)
+        {
+            LOG.Warning("DevTools: no Photo Camera to give a shock to.");
+            return;
+        }
+
+        LOG.Info($"DevTools: {(destroying ? "destroying" : "medium")} shock given to {photoCamera.DebugName}.");
+        var body = photoCamera.GetComponent<PhysGrabObject>();
+        if (destroying)
+        {
+            var value = photoCamera.GetComponent<ValuableObject>().dollarValueOriginal;
+            body.impactDetector.BreakHeavy(body.centerPoint, true, value);
+        }
+        else
+        {
+            body.impactDetector.BreakMedium(body.centerPoint, true);
+        }
+    }
+
     private string PhotoCameraSummary()
     {
         if (_nearestPhotoCamera == null) return "none";
@@ -838,6 +864,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
                  "Ctrl+NumEnter capture your voice now\n" +
                  "Photo Cameras (Master): Home spawn the arctic one at the aim | Ctrl+Home the manor's\n" +
                  "  End refill the nearest one's Film | Ctrl+End empty it\n" +
+                 "  PageUp give the nearest one a medium shock | Ctrl+PageUp one that destroys it\n" +
                  $"PageDown next altered look of the Hallucinations on a Photo: {LensStare.AlteredLookName}\n";
 #if !VEPMOD_NO_VAD
         sb += "Ctrl+Num6 replay AudioFiles through VAD (see log)\n";
