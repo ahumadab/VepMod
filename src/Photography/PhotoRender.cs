@@ -56,13 +56,14 @@ internal static class PhotoRender
         if (lens.BlackAndWhite) TurnBlackAndWhite(pixels);
         if (LOG.DebugEnabled)
         {
+            var flashlight = FlashlightController.Instance;
             LOG.Debug($"Photo rendered: lens at {lens.Position:F2}, direction {lens.Rotation * Vector3.forward:F2}, " +
                       $"field of view {lens.FieldOfView:F0}°, " +
                       $"{(lens.BlackAndWhite ? "yellowed black and white" : "colour")}, " +
                       $"altered look {LensStare.AlteredLookName}, " +
                       $"{hiding.Count} renderers of the Photo Camera and its grab beams hidden, {body.Framing(lens)}, " +
                       $"layers {string.Join(", ", LeftOutLayers)} left out, flashlight " +
-                      $"{(FlashlightController.Instance.LightActive ? "on" : "off")}, " +
+                      $"{(!flashlight ? "missing" : flashlight.LightActive ? "on" : "off")}, " +
                       $"mean brightness {MeanBrightness(pixels):F2}");
         }
 

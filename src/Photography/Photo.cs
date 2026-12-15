@@ -87,7 +87,18 @@ internal sealed class Photo : MonoBehaviour
         // The game still poses the bodies in LateUpdate.
         yield return new WaitForEndOfFrame();
 
-        var pixels = PhotoRender.Render(lens, hidden);
+        Texture2D pixels;
+        try
+        {
+            pixels = PhotoRender.Render(lens, hidden);
+        }
+        catch (Exception ex)
+        {
+            LOG.Warning($"Photo not rendered: {ex}");
+            Remove("render failed");
+            yield break;
+        }
+
         Save(pixels.EncodeToPNG());
         Show(pixels);
         yield return new WaitForSeconds(PreviewDuration);
