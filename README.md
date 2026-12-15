@@ -12,7 +12,9 @@ They wander around. Sometimes they stare at you. And they speak with your friend
 
 The manor's old camera and the small arctic one now take photos. Hold one, aim its lens and press the Interact key
 (E by default): the Photo shows at the bottom right of your screen and is saved in the `REPO` folder of your Windows
-pictures. Only you get it. The mod never deletes a Photo: they stay on your disk until you delete them yourself.
+pictures. Turn the lens towards yourself for a selfie. The manor's camera gives yellowed black and white Photos, the
+arctic one gives colour Photos. Only you get the Photo. The mod never deletes a Photo: they stay on your disk until you
+delete them yourself.
 
 ## Features
 
