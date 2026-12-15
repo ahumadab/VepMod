@@ -110,6 +110,13 @@ Two of the game's valuables are cameras: the manor's old one and the small arcti
 The Photo is lit from the lens, so it shows something even in a dark room. Neither the HUD nor the names of the players
 are on it. The host needs the mod; without it, the Photo Cameras stay ordinary valuables.
 
+### The Film
+
+- A Photo Camera takes 3 Photos and is never refilled; the Photos left show on each Photo (`2/3`)
+- 3 seconds must pass between two Photos
+- The Film belongs to the Photo Camera, not to you: whoever takes it over gets what is left
+- Once it is empty, the Interact key gives a click that only you hear, and no Photo
+
 ### Keeping the Photos
 
 - The Photo shows for 4 seconds at the bottom right of your screen; a newer one replaces it
