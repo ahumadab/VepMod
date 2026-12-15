@@ -12,10 +12,13 @@ internal readonly struct PhotoLens
 
     public const string ManorValuable = "Valuable Manor Old Camera";
 
+    private const float StartingFieldOfView = 60f; // °
+
     // In the prefab root's space: the centre and the normal of the glass, read from the two meshes.
-    private static readonly PhotoLens Arctic = new(new Vector3(0f, 0.145f, 0.264f), Quaternion.identity, 60f);
+    private static readonly PhotoLens Arctic =
+        new(new Vector3(0f, 0.145f, 0.264f), Quaternion.identity, StartingFieldOfView);
     private static readonly PhotoLens Manor =
-        new(new Vector3(-0.11f, 0.258f, 0.628f), Quaternion.Euler(-4.8f, 0f, 0f), 60f, true);
+        new(new Vector3(-0.11f, 0.258f, 0.628f), Quaternion.Euler(-4.8f, 0f, 0f), StartingFieldOfView, true);
 
     private PhotoLens(Vector3 position, Quaternion rotation, float fieldOfView, bool blackAndWhite = false)
     {
@@ -50,6 +53,6 @@ internal readonly struct PhotoLens
 
         // Another mod's valuable that reuses ValuableCamera: its lens is unknown, its middle is inside its own hidden
         // meshes.
-        return new PhotoLens(photoCamera.midPointOffset, Quaternion.identity, 60f);
+        return new PhotoLens(photoCamera.midPointOffset, Quaternion.identity, StartingFieldOfView);
     }
 }
