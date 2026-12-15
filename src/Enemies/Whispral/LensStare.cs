@@ -14,11 +14,6 @@ namespace VepMod.Enemies.Whispral;
 /// </summary>
 internal sealed class LensStare : IDisposable
 {
-    // How far the darkening of the presence reaches past a Hallucination, in heights of the Photo, and the size of its
-    // dirt.
-    private const float DarkeningReach = 0.6f;
-    private const float DirtScale = 0.02f; // per px
-
     private static readonly VepLogger LOG = VepLogger.Create<LensStare>();
     private static readonly int DarkenAroundId = Shader.PropertyToID("_DarkenAround");
 
@@ -63,49 +58,16 @@ internal sealed class LensStare : IDisposable
 #endif
 
     /// <summary>
-    ///     Darkens and dirties the Photo around the Hallucinations when the altered look asks for it (the presence), and
-    ///     leaves them clear. Their own materials cannot reach past their outline. Before the Photo Camera's own look, or
-    ///     the manor's Photos get colours back.
+    ///     How much the altered look darkens the Photo around the Hallucinations (the presence), 0 for not at all: their
+    ///     own materials cannot reach past their outline.
     /// </summary>
+    public float Darkening => _look && _look!.HasProperty(DarkenAroundId) ? _look.GetFloat(DarkenAroundId) : 0f;
+
+    /// <summary>Where the Hallucinations stand on the Photo, in pixels.</summary>
     /// <param name="toPixel">A point of the level to its pixel on the Photo, and its depth in front of the lens.</param>
-    public void DarkenAround(Texture2D pixels, Func<Vector3, Vector3> toPixel)
+    public List<Rect> AreasOnPhoto(Func<Vector3, Vector3> toPixel)
     {
-        var strength = _look && _look!.HasProperty(DarkenAroundId) ? _look.GetFloat(DarkenAroundId) : 0f;
-        if (strength <= 0f) return;
-
-        var areas = _faces.Select(face => face.AreaOnPhoto(toPixel)).OfType<Rect>().ToList();
-        if (areas.Count == 0) return;
-
-        var colours = pixels.GetPixels32();
-        var dirtOffset = UnityEngine.Random.value * 100f;
-        for (var y = 0; y < pixels.height; y++)
-        {
-            for (var x = 0; x < pixels.width; x++)
-            {
-                var away = float.MaxValue;
-                foreach (var area in areas) away = Mathf.Min(away, DistanceTo(area, x, y));
-                var darkness = Mathf.SmoothStep(0f, 1f, away / (DarkeningReach * pixels.height));
-                var dirt = Mathf.PerlinNoise(x * DirtScale + dirtOffset, y * DirtScale);
-                var kept = Mathf.Clamp01(1f - strength * darkness * (0.6f + 0.8f * dirt));
-                var i = y * pixels.width + x;
-                colours[i] = Color32.Lerp(new Color32(0, 0, 0, 255), colours[i], kept);
-            }
-        }
-
-        pixels.SetPixels32(colours);
-        pixels.Apply();
-        if (LOG.DebugEnabled)
-        {
-            LOG.Debug($"Photo darkened around {areas.Count} Hallucinations by {AlteredLookName}, strength " +
-                      $"{strength:F2}: {string.Join(", ", areas.Select(area => $"{area.width:F0} x {area.height:F0} px at {area.center:F0}"))}");
-        }
-    }
-
-    private static float DistanceTo(Rect area, int x, int y)
-    {
-        var dx = Mathf.Max(area.xMin - x, 0f, x - area.xMax);
-        var dy = Mathf.Max(area.yMin - y, 0f, y - area.yMax);
-        return Mathf.Sqrt(dx * dx + dy * dy);
+        return _faces.Select(face => face.AreaOnPhoto(toPixel)).OfType<Rect>().ToList();
     }
 
     public void Dispose()

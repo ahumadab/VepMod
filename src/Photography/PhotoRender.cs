@@ -22,6 +22,15 @@ internal static class PhotoRender
     private const float LightIntensity = 2f;
     private const float LightRange = 20f; // m, the light of the game's own flash
 
+    // How far the darkening around the Hallucinations reaches past them, in heights of the Photo, and the size of its
+    // dirt.
+    private const float DarkeningReach = 0.6f;
+    private const float DirtScale = 0.02f; // per px
+
+    // The share of the look's strength that darkens where the dirt is thinnest, and what the thickest dirt adds to it.
+    private const float CleanDarkening = 0.6f;
+    private const float DirtDarkening = 0.8f;
+
     // What black and white turn into on a yellowed Photo.
     private static readonly Color32 Ink = new(26, 21, 15, 255);
     private static readonly Color32 Paper = new(250, 234, 192, 255);
@@ -42,7 +51,8 @@ internal static class PhotoRender
         using var rig = new LensRig();
 
         var pixels = rig.Shoot(lens);
-        stare?.DarkenAround(pixels, rig.ToPixel);
+        // Before the Photo Camera's own look, or the manor's Photos get colours back.
+        if (stare != null) DarkenAround(pixels, stare, rig.ToPixel);
         if (lens.BlackAndWhite) TurnBlackAndWhite(pixels);
         if (LOG.DebugEnabled)
         {
@@ -57,6 +67,46 @@ internal static class PhotoRender
         }
 
         return pixels;
+    }
+
+    private static void DarkenAround(Texture2D pixels, LensStare stare, Func<Vector3, Vector3> toPixel)
+    {
+        var strength = stare.Darkening;
+        if (strength <= 0f) return;
+
+        var areas = stare.AreasOnPhoto(toPixel);
+        if (areas.Count == 0) return;
+
+        var colours = pixels.GetPixels32();
+        var dirtOffset = UnityEngine.Random.value * 100f;
+        for (var y = 0; y < pixels.height; y++)
+        {
+            for (var x = 0; x < pixels.width; x++)
+            {
+                var away = float.MaxValue;
+                foreach (var area in areas) away = Mathf.Min(away, DistanceTo(area, x, y));
+                var darkness = Mathf.SmoothStep(0f, 1f, away / (DarkeningReach * pixels.height));
+                var dirt = Mathf.PerlinNoise(x * DirtScale + dirtOffset, y * DirtScale);
+                var kept = Mathf.Clamp01(1f - strength * darkness * (CleanDarkening + DirtDarkening * dirt));
+                var i = y * pixels.width + x;
+                colours[i] = Color32.Lerp(new Color32(0, 0, 0, 255), colours[i], kept);
+            }
+        }
+
+        pixels.SetPixels32(colours);
+        pixels.Apply();
+        if (LOG.DebugEnabled)
+        {
+            LOG.Debug($"Photo darkened around {areas.Count} Hallucinations by {LensStare.AlteredLookName}, strength " +
+                      $"{strength:F2}: {string.Join(", ", areas.Select(area => $"{area.width:F0} x {area.height:F0} px at {area.center:F0}"))}");
+        }
+    }
+
+    private static float DistanceTo(Rect area, int x, int y)
+    {
+        var dx = Mathf.Max(area.xMin - x, 0f, x - area.xMax);
+        var dy = Mathf.Max(area.yMin - y, 0f, y - area.yMax);
+        return Mathf.Sqrt(dx * dx + dy * dy);
     }
 
     // The level renders in linear colours, but the pixels read back are gamma-encoded, as Color.grayscale expects them.
