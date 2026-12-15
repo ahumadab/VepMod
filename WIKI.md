@@ -107,6 +107,9 @@ Two of the game's valuables are cameras: the manor's old one and the small arcti
    what you are looking at
 2. Press the **Interact** key (E by default)
 
+Turn the lens towards yourself for a selfie: your own body is on the Photo, cosmetics included. The manor's Photo Camera
+gives yellowed black and white Photos, the arctic one gives colour Photos.
+
 The Photo is lit from the lens, so it shows something even in a dark room. Neither the HUD nor the names of the players
 are on it. The host needs the mod; without it, the Photo Cameras stay ordinary valuables.
 
