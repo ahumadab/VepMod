@@ -100,6 +100,7 @@ public class VepMod : BaseUnityPlugin
         if (ConfigEnableDevTools.Value)
         {
             gameObject.AddComponent<HallucinationDevTools>();
+            gameObject.AddComponent<HurtWitness>();
             Logger.LogInfo("VepMod dev tools enabled (keypad: Num0 spawn, NumEnter HUD).");
         }
 #endif
