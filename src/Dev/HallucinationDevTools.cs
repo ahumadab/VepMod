@@ -96,6 +96,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
         if (Pressed(KeyCode.Home, true)) SpawnPhotoCamera(PhotoLens.ManorValuable);
         if (Pressed(KeyCode.End)) ReplaceNearestFilm(Film.Capacity);
         if (Pressed(KeyCode.End, true)) ReplaceNearestFilm(0);
+        if (Pressed(KeyCode.PageDown)) LOG.Info($"DevTools: altered look now {LensStare.SwitchAlteredLook()}.");
 
         _nearestRefreshTimer -= Time.deltaTime;
         if (_nearestRefreshTimer <= 0f)
@@ -836,7 +837,8 @@ public sealed class HallucinationDevTools : MonoBehaviour
                  "Num+ hurt yourself | Ctrl+Num+ heal yourself\n" +
                  "Ctrl+NumEnter capture your voice now\n" +
                  "Photo Cameras (Master): Home spawn the arctic one at the aim | Ctrl+Home the manor's\n" +
-                 "  End refill the nearest one's Film | Ctrl+End empty it\n";
+                 "  End refill the nearest one's Film | Ctrl+End empty it\n" +
+                 $"PageDown next altered look of the Hallucinations on a Photo: {LensStare.AlteredLookName}\n";
 #if !VEPMOD_NO_VAD
         sb += "Ctrl+Num6 replay AudioFiles through VAD (see log)\n";
 #endif
