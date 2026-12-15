@@ -110,6 +110,10 @@ Two of the game's valuables are cameras: the manor's old one and the small arcti
 The Photo is lit from the lens, so it shows something even in a dark room. Neither the HUD nor the names of the players
 are on it. The host needs the mod; without it, the Photo Cameras stay ordinary valuables.
 
+Everyone around sees and hears the flash. The flash of a Photo you ask for is harmless: it knocks nobody down and stuns
+no enemy. With the game's photosensitivity setting on, it fades in softly and throws no sparks. The flash of a Photo
+Camera damaged by a shock stays the game's own, which knocks down and stuns.
+
 While a Whispral is attached to you, your Photos show what you see: your Hallucinations are on them, the teammates they
 hide are not. Take a good look at them.
 
