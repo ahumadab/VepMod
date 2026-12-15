@@ -29,6 +29,7 @@ internal static class PhotoRender
     /// <summary>Call it once the frame's animations have run. The caller owns the texture.</summary>
     public static Texture2D Render(PhotoLens lens, IReadOnlyList<Renderer> hidden)
     {
+        using var flashes = new GameFlashesPutOut();
         var imitations = Imitations.Local;
         using var stare = imitations ? imitations!.StareInto(new Pose(lens.Position, lens.Rotation)) : null;
         using var hiding = new HiddenRenderers(hidden);
@@ -50,6 +51,32 @@ internal static class PhotoRender
     private static float MeanBrightness(Texture2D pixels)
     {
         return pixels.GetPixels32().Average(pixel => (pixel.r + pixel.g + pixel.b) / (3f * 255f));
+    }
+
+    // A shock's flash is already at full intensity. StunExplosion rewrites that intensity every frame, so the light
+    // itself is switched off.
+    private sealed class GameFlashesPutOut : IDisposable
+    {
+        private readonly List<Light> _lights;
+        private readonly HiddenRenderers _particles;
+
+        public GameFlashesPutOut()
+        {
+            var flashes = Object.FindObjectsOfType<StunExplosion>();
+            _particles = new HiddenRenderers(flashes.SelectMany(flash => flash.GetComponentsInChildren<Renderer>()));
+            _lights = flashes.Select(flash => flash.light).Where(light => light && light.enabled).ToList();
+            foreach (var light in _lights)
+            {
+                light.enabled = false;
+                LOG.Debug($"Flash of the game's put out for the render, intensity {light.intensity:F1}");
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (var light in _lights) light.enabled = true;
+            _particles.Dispose();
+        }
     }
 
     private sealed class HiddenRenderers : IDisposable
