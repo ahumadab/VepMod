@@ -10,14 +10,21 @@ namespace VepMod.Photography;
 
 /// <summary>
 ///     On every object that carries the game's <see cref="ValuableCamera" />, on every client. The Interact key of the
-///     player holding it asks the Master for a Photo; the Master broadcasts the Photos it accepts.
+///     player holding it asks the Master for a Photo; the Master holds its Film and broadcasts the Photos it accepts.
 /// </summary>
 public sealed class PhotoCamera : MonoBehaviour
 {
+    // Its dry fire is the game's own "you are out" click.
+    private const string Revolver = "Items/Item Gun Revolver";
+
     private static readonly VepLogger LOG = VepLogger.Create<PhotoCamera>();
 
+    private Film _film = new();
     private PhotonView _photonView;
     private PhysGrabObject _physGrabObject;
+
+    // Every client's, as the Master's last Photo left it: the Film itself counts on the Master alone.
+    private int _photosLeft = Film.Capacity;
 
     private void Awake()
     {
@@ -64,15 +71,72 @@ public sealed class PhotoCamera : MonoBehaviour
             return;
         }
 
-        LOG.Debug($"Photo accepted: asked for by {player!.playerName}, who holds {name} ({_photonView.ViewID})");
+        switch (_film.Ask(Time.time))
+        {
+            case Film.Answer.TooSoon:
+                LOG.Debug($"Photo refused: too soon, {_film.TimeLeft(Time.time):F1} s left, asked for by " +
+                          $"{player!.playerName}, who holds {name} ({_photonView.ViewID})");
+                return;
+            case Film.Answer.Empty:
+                LOG.Debug($"Photo refused: empty Film, asked for by {player!.playerName}, who holds {name} " +
+                          $"({_photonView.ViewID})");
+                AnswerEmptyFilm(player);
+                return;
+        }
+
+        LOG.Debug($"Photo accepted: {_film.PhotosLeft}/{Film.Capacity} left, asked for by {player!.playerName}, who " +
+                  $"holds {name} ({_photonView.ViewID})");
         if (SemiFunc.IsMultiplayer())
         {
+            // Photon keeps the order: the Photo finds the Photos left already up to date.
+            _photonView.RPC(nameof(PhotosLeftRPC), RpcTarget.All, _film.PhotosLeft);
             _photonView.RPC(nameof(TakePhotoRPC), RpcTarget.All, player.photonView.ViewID);
         }
         else
         {
+            _photosLeft = _film.PhotosLeft;
             TakePhoto(player);
         }
+    }
+
+    private void AnswerEmptyFilm(PlayerAvatar player)
+    {
+        if (SemiFunc.IsMultiplayer())
+        {
+            _photonView.RPC(nameof(EmptyFilmRPC), player.photonView.Owner);
+        }
+        else
+        {
+            PlayEmptyFilmClick();
+        }
+    }
+
+    [PunRPC]
+    private void EmptyFilmRPC(PhotonMessageInfo info)
+    {
+        if (SemiFunc.MasterOnlyRPC(info)) PlayEmptyFilmClick();
+    }
+
+    private void PlayEmptyFilmClick()
+    {
+        var revolver = Resources.Load<GameObject>(Revolver);
+        var click = revolver && revolver.TryGetComponent<ItemGun>(out var gun)
+            ? gun.soundNoAmmoClick.Play(transform.position)
+            : null;
+        if (click)
+        {
+            LOG.Debug($"Empty Film click played: {click!.clip.name}, {name} ({_photonView.ViewID})");
+        }
+        else
+        {
+            LOG.Warning($"Empty Film click not played: {Revolver} gives no sound");
+        }
+    }
+
+    [PunRPC]
+    private void PhotosLeftRPC(int photosLeft, PhotonMessageInfo info)
+    {
+        if (SemiFunc.MasterOnlyRPC(info)) _photosLeft = photosLeft;
     }
 
     [PunRPC]
@@ -86,7 +150,7 @@ public sealed class PhotoCamera : MonoBehaviour
 
     private void TakePhoto(PlayerAvatar photographer)
     {
-        if (photographer.isLocal) Photo.Take(PhotoLens.Of(_physGrabObject), RenderersAtTheLens());
+        if (photographer.isLocal) Photo.Take(PhotoLens.Of(_physGrabObject), RenderersAtTheLens(), _photosLeft);
     }
 
     // The grab beams end on the Photo Camera in a ball wider than the lens, often right in front of it.
