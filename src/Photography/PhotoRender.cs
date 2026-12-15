@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using VepMod.Enemies.Whispral;
 using VepMod.VepFramework;
 using Object = UnityEngine.Object;
 
@@ -28,6 +29,8 @@ internal static class PhotoRender
     /// <summary>Call it once the frame's animations have run. The caller owns the texture.</summary>
     public static Texture2D Render(PhotoLens lens, IReadOnlyList<Renderer> hidden)
     {
+        var imitations = Imitations.Local;
+        using var stare = imitations ? imitations!.StareInto(new Pose(lens.Position, lens.Rotation)) : null;
         using var hiding = new HiddenRenderers(hidden);
         using var rig = new LensRig();
 
