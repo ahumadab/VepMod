@@ -78,7 +78,17 @@ internal sealed class LensStare : IDisposable
         }
         finally
         {
-            _faces.ForEach(face => face.GiveBack());
+            foreach (var face in _faces)
+            {
+                try
+                {
+                    face.GiveBack();
+                }
+                catch (Exception ex)
+                {
+                    LOG.Warning($"{face.Name} not given back its pose: {ex}");
+                }
+            }
         }
 
         if (LOG.DebugEnabled) _faces.ForEach(face => face.LogGivenBack());
@@ -110,7 +120,6 @@ internal sealed class LensStare : IDisposable
         private readonly Transform _headTop;
         private readonly Eye _left;
         private readonly Pose _lens;
-        private readonly string _name;
         private readonly Eye _right;
         private readonly Transform _root;
 
@@ -119,7 +128,7 @@ internal sealed class LensStare : IDisposable
 
         public Face(Hallucination hallucination, Pose lens, Material? look)
         {
-            _name = hallucination.name;
+            Name = hallucination.name;
             _root = hallucination.transform;
             _lens = lens;
             _body = Find(hallucination.transform, "code_body_top_side");
@@ -136,6 +145,8 @@ internal sealed class LensStare : IDisposable
             foreach (var bone in _right.Bones) Record(bone);
             if (LOG.DebugEnabled) _before = Measure();
         }
+
+        public string Name { get; }
 
         private Vector3 BetweenEyes => (_left.Position + _right.Position) / 2f;
 
@@ -179,7 +190,7 @@ internal sealed class LensStare : IDisposable
 
             if (unseen != null)
             {
-                LOG.Debug($"{_name} left out of the Photo's darkening: {unseen}");
+                LOG.Debug($"{Name} left out of the Photo's darkening: {unseen}");
                 return null;
             }
 
@@ -204,14 +215,14 @@ internal sealed class LensStare : IDisposable
         public void LogStare()
         {
             var toEyes = BetweenEyes - _lens.position;
-            LOG.Debug($"{_name} stares into the lens, {toEyes.magnitude:F1} m away and " +
+            LOG.Debug($"{Name} stares into the lens, {toEyes.magnitude:F1} m away and " +
                       $"{Vector3.Angle(_lens.forward, toEyes):F0}° off the lens's axis: {Measure()}; " +
                       _alteredBody.Altered);
         }
 
         public void LogGivenBack()
         {
-            LOG.Debug($"{_name} given back its pose: {Measure()}; before the stare: {_before}; " +
+            LOG.Debug($"{Name} given back its pose: {Measure()}; before the stare: {_before}; " +
                       _alteredBody.GivenBack);
         }
 
