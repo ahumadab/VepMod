@@ -46,6 +46,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
     private Hallucination? _lastDropped;
     private float _lastDropTime;
     private Hallucination? _nearest;
+    private PhotoCamera? _nearestPhotoCamera;
     private float _nearestRefreshTimer;
     private bool _hudVisible = true;
     private int _otherPlayerIndex = -1;
@@ -93,12 +94,15 @@ public sealed class HallucinationDevTools : MonoBehaviour
 
         if (Pressed(KeyCode.Home)) SpawnPhotoCamera(PhotoLens.ArcticValuable);
         if (Pressed(KeyCode.Home, true)) SpawnPhotoCamera(PhotoLens.ManorValuable);
+        if (Pressed(KeyCode.End)) ReplaceNearestFilm(Film.Capacity);
+        if (Pressed(KeyCode.End, true)) ReplaceNearestFilm(0);
 
         _nearestRefreshTimer -= Time.deltaTime;
         if (_nearestRefreshTimer <= 0f)
         {
             _nearestRefreshTimer = NearestRefreshInterval;
             RefreshNearest();
+            _nearestPhotoCamera = NearestPhotoCamera();
         }
     }
 
@@ -584,6 +588,41 @@ public sealed class HallucinationDevTools : MonoBehaviour
         LOG.Info($"DevTools: spawned {valuable} at {position}.");
     }
 
+    private static PhotoCamera? NearestPhotoCamera()
+    {
+        var cam = Camera.main;
+        if (cam == null) return null;
+
+        return FindObjectsOfType<PhotoCamera>()
+            .OrderBy(photoCamera => (photoCamera.transform.position - cam.transform.position).sqrMagnitude)
+            .FirstOrDefault();
+    }
+
+    private static void ReplaceNearestFilm(int photosLeft)
+    {
+        if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+
+        var photoCamera = NearestPhotoCamera();
+        if (photoCamera == null)
+        {
+            LOG.Warning("DevTools: no Photo Camera to change the Film of.");
+            return;
+        }
+
+        photoCamera.DebugReplaceFilm(photosLeft);
+        LOG.Info($"DevTools: Film of {photoCamera.DebugName} set to {photosLeft}/{Film.Capacity}.");
+    }
+
+    private string PhotoCameraSummary()
+    {
+        if (_nearestPhotoCamera == null) return "none";
+
+        var film = SemiFunc.IsMasterClientOrSingleplayer()
+            ? _nearestPhotoCamera.DebugFilm
+            : "Film known to the Master only";
+        return $"{_nearestPhotoCamera.DebugName}\n  {film}\n  Photographer: {_nearestPhotoCamera.DebugPhotographer}";
+    }
+
     private static void StunWhisprals(bool preparingOnly)
     {
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
@@ -796,7 +835,8 @@ public sealed class HallucinationDevTools : MonoBehaviour
                  "Num. kill yourself | Ctrl+Num. revive the dead (Master)\n" +
                  "Num+ hurt yourself | Ctrl+Num+ heal yourself\n" +
                  "Ctrl+NumEnter capture your voice now\n" +
-                 "Photo Cameras (Master): Home spawn the arctic one at the aim | Ctrl+Home the manor's\n";
+                 "Photo Cameras (Master): Home spawn the arctic one at the aim | Ctrl+Home the manor's\n" +
+                 "  End refill the nearest one's Film | Ctrl+End empty it\n";
 #if !VEPMOD_NO_VAD
         sb += "Ctrl+Num6 replay AudioFiles through VAD (see log)\n";
 #endif
@@ -819,6 +859,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
 
         sb += $"\n\nWhisprals (timers on the Master):{WhispralsSummary()}";
         sb += $"\nLocal Whisper: {Whispers.Summary}";
+        sb += $"\nNearest Photo Camera: {PhotoCameraSummary()}";
         sb += $"\n\nLethal Hallucinations: {LethalHallucinations.Summary}" +
               $"\nLast Capture: {VoiceSampleSharing.LastCaptureVerdict ?? "none yet"}";
 

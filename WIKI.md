@@ -117,6 +117,13 @@ Camera damaged by a shock stays the game's own, which knocks down and stuns.
 While a Whispral is attached to you, your Photos show what you see: your Hallucinations are on them, the teammates they
 hide are not. Take a good look at them.
 
+### The Film
+
+- A Photo Camera takes 3 Photos and is never refilled; the Photos left show on each Photo (`2/3`)
+- 3 seconds must pass between two Photos
+- The Film belongs to the Photo Camera, not to you: whoever takes it over gets what is left
+- Once it is empty, the Interact key gives a click that only you hear, and no Photo
+
 ### Keeping the Photos
 
 - The Photo shows for 4 seconds at the bottom right of your screen; a newer one replaces it
