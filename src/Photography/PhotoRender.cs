@@ -21,6 +21,10 @@ internal static class PhotoRender
     private const float LightIntensity = 2f;
     private const float LightRange = 20f; // m, the light of the game's own flash
 
+    // What black and white turn into on a yellowed Photo.
+    private static readonly Color32 Ink = new(26, 21, 15, 255);
+    private static readonly Color32 Paper = new(250, 234, 192, 255);
+
     // The HUD and the nameplates sit on UI; the local player's first-person tools on the other two.
     private static readonly string[] LeftOutLayers = { "UI", "TopLayer", "TopLayerOnly" };
 
@@ -34,17 +38,27 @@ internal static class PhotoRender
         using var rig = new LensRig();
 
         var pixels = rig.Shoot(lens);
+        if (lens.BlackAndWhite) TurnBlackAndWhite(pixels);
         if (LOG.DebugEnabled)
         {
             LOG.Debug($"Photo rendered: lens at {lens.Position:F2}, direction {lens.Rotation * Vector3.forward:F2}, " +
-                      $"field of view {lens.FieldOfView:F0}°, {hiding.Count} renderers of the Photo Camera and its " +
-                      $"grab beams hidden, {body.Framing(lens)}, " +
+                      $"field of view {lens.FieldOfView:F0}°, " +
+                      $"{(lens.BlackAndWhite ? "yellowed black and white" : "colour")}, " +
+                      $"{hiding.Count} renderers of the Photo Camera and its grab beams hidden, {body.Framing(lens)}, " +
                       $"layers {string.Join(", ", LeftOutLayers)} left out, flashlight " +
                       $"{(FlashlightController.Instance.LightActive ? "on" : "off")}, " +
                       $"mean brightness {MeanBrightness(pixels):F2}");
         }
 
         return pixels;
+    }
+
+    // The level renders in linear colours, but the pixels read back are gamma-encoded, as Color.grayscale expects them.
+    private static void TurnBlackAndWhite(Texture2D pixels)
+    {
+        pixels.SetPixels32(Array.ConvertAll(pixels.GetPixels32(),
+            pixel => Color32.Lerp(Ink, Paper, ((Color)pixel).grayscale)));
+        pixels.Apply();
     }
 
     private static float MeanBrightness(Texture2D pixels)
