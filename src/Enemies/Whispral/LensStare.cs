@@ -63,11 +63,11 @@ internal sealed class LensStare : IDisposable
     /// </summary>
     public float Darkening => _look && _look!.HasProperty(DarkenAroundId) ? _look.GetFloat(DarkenAroundId) : 0f;
 
-    /// <summary>Where the Hallucinations stand on the Photo, in pixels.</summary>
+    /// <summary>Where the Hallucinations the lens sees stand on the Photo, in pixels, cut to its frame.</summary>
     /// <param name="toPixel">A point of the level to its pixel on the Photo, and its depth in front of the lens.</param>
-    public List<Rect> AreasOnPhoto(Func<Vector3, Vector3> toPixel)
+    public List<Rect> AreasOnPhoto(Func<Vector3, Vector3> toPixel, Rect frame)
     {
-        return _faces.Select(face => face.AreaOnPhoto(toPixel)).OfType<Rect>().ToList();
+        return _faces.Select(face => face.AreaSeen(toPixel, frame)).OfType<Rect>().ToList();
     }
 
     public void Dispose()
@@ -112,6 +112,7 @@ internal sealed class LensStare : IDisposable
         private readonly Pose _lens;
         private readonly string _name;
         private readonly Eye _right;
+        private readonly Transform _root;
 
         private readonly List<(Transform Bone, Quaternion Rotation, Vector3 Scale)> _recorded = new();
         private readonly string _before = "";
@@ -119,6 +120,7 @@ internal sealed class LensStare : IDisposable
         public Face(Hallucination hallucination, Pose lens, Material? look)
         {
             _name = hallucination.name;
+            _root = hallucination.transform;
             _lens = lens;
             _body = Find(hallucination.transform, "code_body_top_side");
             // The head mesh's lower half, which carries the upper one and the head cosmetics.
@@ -137,6 +139,11 @@ internal sealed class LensStare : IDisposable
 
         private Vector3 BetweenEyes => (_left.Position + _right.Position) / 2f;
 
+        // The level's walls on Default, its doors and carts. The valuables are left out, the lens's own body among
+        // them, and the players.
+        private static int SceneryMask =>
+            SemiFunc.LayerMaskGetVisionObstruct() & ~LayerMask.GetMask("Player", "PhysGrabObject");
+
         public void Stare()
         {
             for (var pass = 0; pass < HeadAimPasses; pass++)
@@ -151,9 +158,34 @@ internal sealed class LensStare : IDisposable
             _alteredBody.Alter();
         }
 
-        public Rect? AreaOnPhoto(Func<Vector3, Vector3> toPixel)
+        // Null, with the reason logged, for a Hallucination the lens does not see.
+        public Rect? AreaSeen(Func<Vector3, Vector3> toPixel, Rect frame)
         {
-            return _alteredBody.AreaOnPhoto(toPixel);
+            var area = _alteredBody.AreaOnPhoto(toPixel);
+            string? unseen = null;
+            if (area == null)
+            {
+                unseen = "part of it behind the lens, or no body shown";
+            }
+            else if (!area.Value.Overlaps(frame))
+            {
+                unseen = "out of the frame";
+            }
+            else if (Physics.Linecast(_lens.position, BetweenEyes, out var hit, SceneryMask,
+                         QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(_root))
+            {
+                unseen = $"eyes hidden by {hit.collider.name}";
+            }
+
+            if (unseen != null)
+            {
+                LOG.Debug($"{_name} left out of the Photo's darkening: {unseen}");
+                return null;
+            }
+
+            var seen = area!.Value;
+            return Rect.MinMaxRect(Mathf.Max(seen.xMin, frame.xMin), Mathf.Max(seen.yMin, frame.yMin),
+                Mathf.Min(seen.xMax, frame.xMax), Mathf.Min(seen.yMax, frame.yMax));
         }
 
         public void GiveBack()

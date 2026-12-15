@@ -74,7 +74,7 @@ internal static class PhotoRender
         var strength = stare.Darkening;
         if (strength <= 0f) return;
 
-        var areas = stare.AreasOnPhoto(toPixel);
+        var areas = stare.AreasOnPhoto(toPixel, new Rect(0, 0, pixels.width, pixels.height));
         if (areas.Count == 0) return;
 
         var colours = pixels.GetPixels32();
