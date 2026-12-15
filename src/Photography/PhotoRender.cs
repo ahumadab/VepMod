@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 using VepMod.VepFramework;
 using Object = UnityEngine.Object;
 
@@ -29,6 +30,7 @@ internal static class PhotoRender
     public static Texture2D Render(PhotoLens lens, IReadOnlyList<Renderer> hidden)
     {
         using var hiding = new HiddenRenderers(hidden);
+        using var body = new ShownBody(PlayerAvatar.instance);
         using var rig = new LensRig();
 
         var pixels = rig.Shoot(lens);
@@ -36,7 +38,8 @@ internal static class PhotoRender
         {
             LOG.Debug($"Photo rendered: lens at {lens.Position:F2}, direction {lens.Rotation * Vector3.forward:F2}, " +
                       $"field of view {lens.FieldOfView:F0}°, {hiding.Count} renderers of the Photo Camera and its " +
-                      $"grab beams hidden, layers {string.Join(", ", LeftOutLayers)} left out, flashlight " +
+                      $"grab beams hidden, {body.Framing(lens)}, " +
+                      $"layers {string.Join(", ", LeftOutLayers)} left out, flashlight " +
                       $"{(FlashlightController.Instance.LightActive ? "on" : "off")}, " +
                       $"mean brightness {MeanBrightness(pixels):F2}");
         }
@@ -65,6 +68,49 @@ internal static class PhotoRender
         public void Dispose()
         {
             foreach (var renderer in _hidden) renderer.forceRenderingOff = false;
+        }
+    }
+
+    // The local player's body, which the game leaves out of their own view by its shadow mode alone: the lens already
+    // draws its layer. Found by the rule of the game's MirrorReflection.
+    private sealed class ShownBody : IDisposable
+    {
+        private readonly Transform _head;
+        private readonly List<(Renderer Renderer, ShadowCastingMode Mode, int Layer)> _shown;
+
+        public ShownBody(PlayerAvatar player)
+        {
+            _head = player.playerAvatarVisuals.headSideTransform;
+            var bodyLayer = LayerMask.NameToLayer("PlayerVisualsLocal");
+            _shown = player.transform.root.GetComponentsInChildren<Renderer>()
+                .Where(renderer => (renderer.gameObject.layer == bodyLayer ||
+                                    renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly) &&
+                                   !renderer.GetComponentInParent<FlashlightController>())
+                .Select(renderer => (renderer, renderer.shadowCastingMode, renderer.gameObject.layer))
+                .ToList();
+            foreach (var (renderer, _, _) in _shown) renderer.shadowCastingMode = ShadowCastingMode.On;
+        }
+
+        public string Framing(PhotoLens lens)
+        {
+            var toHead = _head.position - lens.Position;
+            return $"Photographer's head {toHead.magnitude:F1} m away and " +
+                   $"{Vector3.Angle(lens.Rotation * Vector3.forward, toHead):F0}° off the lens axis";
+        }
+
+        public void Dispose()
+        {
+            foreach (var (renderer, mode, _) in _shown) renderer.shadowCastingMode = mode;
+            if (!LOG.DebugEnabled) return;
+
+            // A mirror on the Photo moves these renderers to its own layer and back in the middle of the render.
+            var givenBack = _shown.Count(shown => shown.Renderer.shadowCastingMode == shown.Mode &&
+                                                  shown.Renderer.gameObject.layer == shown.Layer);
+            LOG.Debug($"Photographer's body: {_shown.Count} renderers shown, " +
+                      $"{_shown.Count(shown => shown.Renderer.GetComponentInParent<Cosmetic>())} of them cosmetics; " +
+                      $"{givenBack} got their recorded layer and shadow mode back, " +
+                      $"{_shown.Count(shown => shown.Renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly)} " +
+                      "are out of the player's own view");
         }
     }
 
