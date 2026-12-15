@@ -601,16 +601,20 @@ public sealed class HallucinationDevTools : MonoBehaviour
             .FirstOrDefault();
     }
 
-    private static void ReplaceNearestFilm(int photosLeft)
+    /// <summary>Null on a client, or with a warning naming the action when there is no Photo Camera.</summary>
+    private static PhotoCamera? NearestPhotoCameraOfMaster(string action)
     {
-        if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+        if (!SemiFunc.IsMasterClientOrSingleplayer()) return null;
 
         var photoCamera = NearestPhotoCamera();
-        if (photoCamera == null)
-        {
-            LOG.Warning("DevTools: no Photo Camera to change the Film of.");
-            return;
-        }
+        if (photoCamera == null) LOG.Warning($"DevTools: no Photo Camera to {action}.");
+        return photoCamera;
+    }
+
+    private static void ReplaceNearestFilm(int photosLeft)
+    {
+        var photoCamera = NearestPhotoCameraOfMaster("change the Film of");
+        if (photoCamera == null) return;
 
         photoCamera.DebugReplaceFilm(photosLeft);
         LOG.Info($"DevTools: Film of {photoCamera.DebugName} set to {photosLeft}/{Film.Capacity}.");
@@ -618,14 +622,8 @@ public sealed class HallucinationDevTools : MonoBehaviour
 
     private static void ShockNearestPhotoCamera(bool destroying)
     {
-        if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
-
-        var photoCamera = NearestPhotoCamera();
-        if (photoCamera == null)
-        {
-            LOG.Warning("DevTools: no Photo Camera to give a shock to.");
-            return;
-        }
+        var photoCamera = NearestPhotoCameraOfMaster("give a shock to");
+        if (photoCamera == null) return;
 
         LOG.Info($"DevTools: {(destroying ? "destroying" : "medium")} shock given to {photoCamera.DebugName}.");
         var body = photoCamera.GetComponent<PhysGrabObject>();
