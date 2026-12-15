@@ -87,6 +87,7 @@ public sealed class PhotoCamera : MonoBehaviour
     private void TakePhoto(PlayerAvatar photographer)
     {
         if (photographer.isLocal) Photo.Take(PhotoLens.Of(_physGrabObject), RenderersAtTheLens());
+        PhotoFlash.GoOff(GetComponent<ValuableCamera>());
     }
 
     // The grab beams end on the Photo Camera in a ball wider than the lens, often right in front of it.
