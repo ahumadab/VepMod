@@ -113,6 +113,9 @@ gives yellowed black and white Photos, the arctic one gives colour Photos.
 The Photo is lit from the lens, so it shows something even in a dark room. Neither the HUD nor the names of the players
 are on it. The host needs the mod; without it, the Photo Cameras stay ordinary valuables.
 
+While a Whispral is attached to you, your Photos show what you see: your Hallucinations are on them, the teammates they
+hide are not. Take a good look at them.
+
 ### Keeping the Photos
 
 - The Photo shows for 4 seconds at the bottom right of your screen; a newer one replaces it
