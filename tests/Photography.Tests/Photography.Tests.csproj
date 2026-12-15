@@ -15,6 +15,7 @@
 
   <!-- The plain C# of the Photography module: compiled from source, without referencing the plugin or Unity. -->
   <ItemGroup>
+    <Compile Include="..\..\src\Photography\Film.cs" Link="Film.cs" />
     <Compile Include="..\..\src\Photography\PhotoAlbum.cs" Link="PhotoAlbum.cs" />
   </ItemGroup>
 
