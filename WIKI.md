@@ -117,6 +117,16 @@ Camera damaged by a shock stays the game's own, which knocks down and stuns.
 While a Whispral is attached to you, your Photos show what you see: your Hallucinations are on them, the teammates they
 hide are not. Take a good look at them.
 
+### Throwing it
+
+A shock that damages the Photo Camera takes a Photo as well, from where it hit. Drop it down the stairs or throw it
+across the room: the Photo goes to the last player who held it, up to 3 seconds after they let go. The shock that
+destroys the Photo Camera takes a last one.
+
+- It uses the Film and the 3 seconds between two Photos like any other: a Photo Camera that bounces takes a single Photo
+- If nobody has held the Photo Camera for 3 seconds, or the Film is empty, it flashes without taking a Photo
+- Mind that flash: it is the game's own, which knocks down and stuns everyone close by
+
 ### The Film
 
 - A Photo Camera takes 3 Photos and is never refilled; the Photos left show on each Photo (`2/3`)
@@ -128,7 +138,8 @@ hide are not. Take a good look at them.
 
 - The Photo shows for 4 seconds at the bottom right of your screen; a newer one replaces it
 - It is saved as a PNG in the `REPO` folder of your Windows pictures, named after the date and time
-- Only the player who pressed the key gets it: nobody else sees it or receives it
+- Only the player who pressed the key, or who last held a Photo Camera damaged by a shock, gets it: nobody else sees it
+  or receives it
 - The mod never deletes a Photo: they stay on your disk, even without the mod, until you delete them yourself
 
 ---

@@ -15,6 +15,8 @@ The manor's old camera and the small arctic one now take photos. Hold one, aim i
 pictures. Only you get it. Each Photo Camera takes 3 Photos, at least 3 seconds apart, and is never refilled: once it is
 empty, the key only clicks. The mod never deletes a Photo: they stay on your disk until you delete them yourself.
 
+A shock that damages a Photo Camera takes a Photo too, for whoever held it last: throw it, and you get the picture.
+
 ## Features
 
 - Hallucinations mimic your teammates
