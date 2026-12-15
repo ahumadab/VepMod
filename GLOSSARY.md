@@ -140,6 +140,10 @@ A picture of what a Photo Camera's lens faces, taken when a player holding it as
 _Avoid_: Screenshot, snapshot
 _French_: la photo
 
+**Altered look**:
+The dark, paranormal look a Hallucination's body takes on a Photo, its eyes left as they are; until one is chosen in game, the mod's bundle ships several candidates, and a Photo wears the first unless the dev key picked another.
+_French_: l'apparence altérée
+
 **Photographer**:
 The player a Photo belongs to: the one who asked for it, or, for a shock, the last to have held the Photo Camera, up to 3 s after letting go; a shock with no Photographer takes no Photo.
 _French_: le photographe

@@ -41,12 +41,14 @@ internal static class PhotoRender
         using var rig = new LensRig();
 
         var pixels = rig.Shoot(lens);
+        stare?.DarkenAround(pixels, rig.ToPixel);
         if (lens.BlackAndWhite) TurnBlackAndWhite(pixels);
         if (LOG.DebugEnabled)
         {
             LOG.Debug($"Photo rendered: lens at {lens.Position:F2}, direction {lens.Rotation * Vector3.forward:F2}, " +
                       $"field of view {lens.FieldOfView:F0}°, " +
                       $"{(lens.BlackAndWhite ? "yellowed black and white" : "colour")}, " +
+                      $"altered look {LensStare.AlteredLookName}, " +
                       $"{hiding.Count} renderers of the Photo Camera and its grab beams hidden, {body.Framing(lens)}, " +
                       $"layers {string.Join(", ", LeftOutLayers)} left out, flashlight " +
                       $"{(FlashlightController.Instance.LightActive ? "on" : "off")}, " +
@@ -135,12 +137,13 @@ internal static class PhotoRender
     private sealed class LensRig : IDisposable
     {
         private readonly GameObject _rig = new("Photo lens");
+        private Camera? _camera;
         private readonly RenderTexture _previousTarget = RenderTexture.active;
         private readonly RenderTexture _target = RenderTexture.GetTemporary(Width, Height, 24);
 
         public Texture2D Shoot(PhotoLens lens)
         {
-            var camera = _rig.AddComponent<Camera>();
+            var camera = _camera = _rig.AddComponent<Camera>();
             camera.enabled = false;
             camera.CopyFrom(Camera.main);
             camera.targetTexture = _target;
@@ -164,6 +167,12 @@ internal static class PhotoRender
             pixels.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
             pixels.Apply();
             return pixels;
+        }
+
+        /// <summary>A point of the level to its pixel on the last Photo shot, and its depth in front of the lens (m).</summary>
+        public Vector3 ToPixel(Vector3 point)
+        {
+            return _camera!.WorldToScreenPoint(point);
         }
 
         public void Dispose()

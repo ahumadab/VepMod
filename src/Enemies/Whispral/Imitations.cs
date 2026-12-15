@@ -167,7 +167,7 @@ public sealed class Imitations : MonoBehaviourPunCallbacks
     ///     frame. Call it once the frame's animations have run: they would undo part of it.
     /// </summary>
     /// <param name="lens">Where the lens is, and where it faces.</param>
-    public IDisposable StareInto(Pose lens)
+    internal LensStare StareInto(Pose lens)
     {
         if (LOG.DebugEnabled) LogImitatedPlayers(lens);
 
