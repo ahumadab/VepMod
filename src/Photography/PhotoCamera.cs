@@ -166,4 +166,22 @@ public sealed class PhotoCamera : MonoBehaviour
 
         return renderers;
     }
+
+#if DEBUG
+    /// <summary>On the Master, which alone holds the Film.</summary>
+    public string DebugFilm => $"{_film.PhotosLeft}/{Film.Capacity} Photos left, next one in " +
+                               $"{_film.TimeLeft(Time.time):F1} s";
+
+    public string DebugPhotographer => _physGrabObject.lastPlayerGrabbing
+        ? _physGrabObject.lastPlayerGrabbing.playerName
+        : "none";
+
+    public string DebugName => $"{name} ({_photonView.ViewID})";
+
+    /// <summary>The next Photo of a replaced Film has no delay to wait for.</summary>
+    public void DebugReplaceFilm(int photosLeft)
+    {
+        _film = new Film(photosLeft);
+    }
+#endif
 }
