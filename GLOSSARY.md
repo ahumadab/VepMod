@@ -1,6 +1,7 @@
 # VepMod
 
-A mod for the game REPO that adds the Whispral, an enemy that makes a player hallucinate their teammates.
+A mod for the game REPO that adds the Whispral, an enemy that makes a player hallucinate their teammates, and makes the
+game's photo cameras take photos.
 
 ## Language
 
@@ -127,3 +128,23 @@ _French_: la banque de voix
 **Mimic**:
 A Hallucination speaking with a Voice Sample of its Imitated Player.
 _French_: l'imitation vocale
+
+### Photography
+
+**Photo Camera**:
+Either of the game's two valuables that are cameras, the manor's old one and the small arctic one; each gives its Photos its own look. _Camera_ alone is the player's point of view.
+_French_: l'appareil photo
+
+**Photo**:
+A picture of what a Photo Camera's lens faces, taken when a player holding it asks for one or when a shock damages it; its Photographer alone sees it and keeps it. A Haunted Photographer's shows what they see, Hallucinations included, but each one there stares wide-eyed into the lens, altered, as it never looks in the level.
+_Avoid_: Screenshot, snapshot
+_French_: la photo
+
+**Photographer**:
+The player a Photo belongs to: the one who asked for it, or, for a shock, the last to have held the Photo Camera, up to 3 s after letting go; a shock with no Photographer takes no Photo.
+_French_: le photographe
+
+**Film**:
+The Photos a Photo Camera can still take; it goes with the Photo Camera from hand to hand and is never refilled.
+_Avoid_: Ammo, charges
+_French_: la pellicule
