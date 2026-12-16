@@ -67,8 +67,8 @@ belongs to the tooling, not here.
 ## Testability
 
 - Each acceptance criterion of the ticket maps to an action the tester can take and a `Debug` line that proves it. An
-  action out of the tester's reach (a timing, a chance event, a command the Master sends) has a key in
-  `src/Dev/HallucinationDevTools.cs`, listed in its HUD. A criterion with neither is a finding.
+  action out of the tester's reach (a timing, a chance event, a command the Master sends) has a key on
+  its domain's page in `src/Dev/` (`HallucinationDevPage`, `WhispralDevPage`…), listed in that page's HUD. A criterion with neither is a finding.
 - `Info` carries only what a release log needs to read a player's report (the mod loading, a config value, the local
   player and Master at a level start); every other line logs at `Debug`, which dev builds write, and release builds
   only for a logger created with `debugEnabled: true`. Code under `#if DEBUG` may log at either.
