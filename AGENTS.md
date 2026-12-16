@@ -28,8 +28,7 @@ tester switches in game through REPOConfig. Then deploy the build
 handing it over, `./tooling/launch-game.ps1 -Profile <profile> [-Instances 2]` starts the game and checks each instance
 reaches the main menu with VepMod loaded (non-zero exit otherwise), and `-Close` stops the instances it started. It runs
 `REPO.exe` as a process: started from a Windows shortcut (`.lnk`), the game freezes at `Using Windows.Gaming.Input`,
-unmodded too. Work with
-criteria seen in game is handed back with that deploy and the test plan, in the same reply.
+unmodded too. Work with criteria seen in game is handed back with that deploy and the test plan, in the same reply.
 After the test, `node tooling/test-log.mjs [--grep <regex>] [--exclude <regex>]` prints VepMod's lines and the game's errors from every
 instance's log of that test, one section per level, with its local player and Master. A Photo lands in
 `%USERPROFILE%/Pictures/REPO/<date time>.png`, named by the `Photo saved` line: open it, cropped and enlarged if needed,
