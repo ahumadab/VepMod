@@ -16,8 +16,8 @@ namespace VepMod.Photography;
 internal static class PhotoRender
 {
     // The game's own render size at its base setting.
-    private const int Width = 752; // px
-    private const int Height = 423; // px
+    private const int Width = 1280; // px
+    private const int Height = 720; // px
 
     private const float LightIntensity = 2f;
     private const float LightRange = 20f; // m, the light of the game's own flash
@@ -26,7 +26,7 @@ internal static class PhotoRender
     // the darkening takes to reach its full strength; and the size of its dirt. The same at any distance from the lens.
     private const float ClearAroundEyes = 0.12f;
     private const float DarkeningReach = 0.6f;
-    private const float DirtScale = 0.02f; // per px
+    private const float DirtScale = 8.5f; // per height of the Photo
 
     // The share of the look's strength that darkens where the dirt is thinnest, and what the thickest dirt adds to it.
     private const float CleanDarkening = 0.6f;
@@ -81,6 +81,7 @@ internal static class PhotoRender
 
         var colours = pixels.GetPixels32();
         var dirtOffset = UnityEngine.Random.value * 100f;
+        var dirtPerPixel = DirtScale / pixels.height;
         for (var y = 0; y < pixels.height; y++)
         {
             for (var x = 0; x < pixels.width; x++)
@@ -89,7 +90,7 @@ internal static class PhotoRender
                 foreach (var eye in eyes) away = Mathf.Min(away, Vector2.Distance(eye, new Vector2(x, y)));
                 var darkness = Mathf.SmoothStep(0f, 1f,
                     (away / pixels.height - ClearAroundEyes) / DarkeningReach);
-                var dirt = Mathf.PerlinNoise(x * DirtScale + dirtOffset, y * DirtScale);
+                var dirt = Mathf.PerlinNoise(x * dirtPerPixel + dirtOffset, y * dirtPerPixel);
                 var kept = Mathf.Clamp01(1f - strength * darkness * (CleanDarkening + DirtDarkening * dirt));
                 var i = y * pixels.width + x;
                 colours[i] = Color32.Lerp(new Color32(0, 0, 0, 255), colours[i], kept);
