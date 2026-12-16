@@ -30,11 +30,12 @@ public sealed class DevTools : MonoBehaviour
         $"{DevHud.KeyName("NumEnter")} hide the HUD (keypad keys need Num Lock on)";
 
     private readonly DevHud _hud = new();
-    private Vector2Int _display;
+    private DisplayInfo _display;
     private bool _hudVisible = true;
     private float _nearestRefreshTimer;
     private IDevPage[] _pages = null!;
     private float _scale;
+    private float _tabHeight;
     private int _shown;
     private GUIStyle? _tabStyle;
     private GUIStyle? _textStyle;
@@ -153,27 +154,29 @@ public sealed class DevTools : MonoBehaviour
         var margin = HudMargin * _scale;
         var width = HudWidth * _scale;
         var inner = width - 2 * margin;
-        var tabHeight = _tabStyle!.CalcHeight(new GUIContent(_titles[0]), inner);
         var textHeight = _textStyle!.CalcHeight(text, inner);
-        var hud = new Rect(margin, margin, width, tabHeight + textHeight + 3 * margin);
+        var hud = new Rect(margin, margin, width, _tabHeight + textHeight + 3 * margin);
 
         var color = GUI.color;
         GUI.color = HudBackground;
         GUI.DrawTexture(hud, Texture2D.whiteTexture);
         GUI.color = color;
         // The cursor is locked in game: the tabs only show the page, the click they return is dropped.
-        GUI.Toolbar(new Rect(hud.x + margin, hud.y + margin, inner, tabHeight), _shown, _titles, _tabStyle);
-        GUI.Label(new Rect(hud.x + margin, hud.y + 2 * margin + tabHeight, inner, textHeight), text, _textStyle);
+        GUI.Toolbar(new Rect(hud.x + margin, hud.y + margin, inner, _tabHeight), _shown, _titles, _tabStyle);
+        GUI.Label(new Rect(hud.x + margin, hud.y + 2 * margin + _tabHeight, inner, textHeight), text, _textStyle);
     }
 
     // From the display, not the window: the game in half a portrait screen would shrink the HUD out of reading.
     private void UpdateScale()
     {
         var display = Screen.mainWindowDisplayInfo;
-        var size = new Vector2Int(display.width, display.height);
-        if (_textStyle != null && size == _display) return;
+        if (_textStyle != null && display.name == _display.name && display.width == _display.width &&
+            display.height == _display.height)
+        {
+            return;
+        }
 
-        _display = size;
+        _display = display;
         _scale = Mathf.Min(display.width, display.height) / ReferenceShortSide;
         var fontSize = Mathf.RoundToInt(HudFontSize * _scale);
         _tabStyle = new GUIStyle(GUI.skin.button) { fontSize = fontSize };
@@ -181,7 +184,8 @@ public sealed class DevTools : MonoBehaviour
         {
             fontSize = fontSize, richText = true, wordWrap = true, normal = { textColor = Color.white }
         };
-        LOG.Debug($"DevTools: HUD on a {display.width}x{display.height} display, scale {_scale:F2}.");
+        _tabHeight = _tabStyle.CalcHeight(new GUIContent(_titles[0]), (HudWidth - 2 * HudMargin) * _scale);
+        LOG.Debug($"DevTools: HUD on display {display.name}, {display.width}x{display.height}, scale {_scale:F2}.");
     }
 }
 
