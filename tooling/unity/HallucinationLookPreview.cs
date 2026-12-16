@@ -10,14 +10,16 @@ using UnityEngine;
 public static class HallucinationLookPreview
 {
     private static readonly float[] Distances = { 2f, 5f, 10f };
+    // Twice the pixels of a Photo (1280×720), same frame: the look reads in more detail.
     private const int Width = 1920;
     private const int Height = 1080;
-    private const float FieldOfView = 60f;
+    private const float FieldOfView = 60f; // PhotoLens.StartingFieldOfView
 
-    // PhotoRender's own light.
+    // PhotoRender.LensRig's light.
     private const float LightIntensity = 2f;
     private const float LightRange = 20f;
 
+    // LensStare.AlteredBody's: the player's own texture and colour, which the look may keep.
     private static readonly int AlbedoTexture = Shader.PropertyToID("_AlbedoTexture");
     private static readonly int AlbedoColor = Shader.PropertyToID("_AlbedoColor");
     private static readonly int[] AlbedoPlacement =
@@ -36,18 +38,19 @@ public static class HallucinationLookPreview
         var playerPrefab = LoadAsset<GameObject>("PlayerAvatar");
 
         var dirty = Enumerable.Range(0, EditorSceneManager.sceneCount).Select(EditorSceneManager.GetSceneAt)
-            .Where(scene => scene.isDirty).Select(scene => scene.name).ToList();
-        if (dirty.Count > 0) return $"save or discard the open scenes first: {string.Join(", ", dirty)}";
+            .Where(scene => scene.isDirty || scene.path == "").Select(scene => scene.name).ToList();
+        if (dirty.Count > 0) return $"save or close the unsaved scenes first: {string.Join(", ", dirty)}";
 
         var setup = EditorSceneManager.GetSceneManagerSetup();
         var written = new List<string>();
+        var floorMaterial = new Material(Shader.Find("Standard")) { color = Color.grey };
         try
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            Light(levelAsset);
+            LightLikeLevel(levelAsset);
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.transform.localScale = new Vector3(4f, 1f, 4f);
-            floor.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Standard")) { color = Color.grey };
+            floor.GetComponent<Renderer>().sharedMaterial = floorMaterial;
 
             var hallucination = Object.Instantiate(hallucinationPrefab);
             var rig = Graft(hallucination.transform, playerPrefab.transform);
@@ -67,6 +70,7 @@ public static class HallucinationLookPreview
         finally
         {
             EditorSceneManager.RestoreSceneManagerSetup(setup);
+            Object.DestroyImmediate(floorMaterial);
         }
 
         return string.Join("\n", written);
@@ -79,9 +83,10 @@ public static class HallucinationLookPreview
             .FirstOrDefault(asset => asset && asset.name == name);
     }
 
-    // The level's own ambient colour and fog, as EnvironmentDirector sets them outside any room override, and the
-    // game scene's sky: none, so reflections are black.
-    private static void Light(Level level)
+    // The level's own ambient colour and fog, as EnvironmentDirector sets them outside any room override while the
+    // player's flashlight is on (off, the ambient drifts to AmbientColorAdaptation), and the game scene's sky: none,
+    // so reflections are black.
+    private static void LightLikeLevel(Level level)
     {
         RenderSettings.skybox = null;
         RenderSettings.reflectionIntensity = 0f;
@@ -94,9 +99,8 @@ public static class HallucinationLookPreview
         RenderSettings.fogEndDistance = level.FogEndDistance;
     }
 
-    // HallucinationVisualsClone's graft, from the player prefab: MyDroid's [RIG] replaced by the player's, the
-    // flashlight (off) and the map tool (out) at the rig's client anchors. Scripts do not run in edit mode, so they
-    // are left on.
+    // HallucinationVisualsClone's graft, from the player prefab instead of a live player. It strips the clones'
+    // scripts, which would throw in game; they do not run in edit mode, so they are left on.
     private static Transform Graft(Transform hallucination, Transform player)
     {
         var cube = Find(hallucination, "Cube");
@@ -138,8 +142,7 @@ public static class HallucinationLookPreview
         return root.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
     }
 
-    // LensStare.AlteredBody: every mesh of the body, flashlight included, but the eyes and the map tool, keeping each
-    // renderer's own albedo texture, colour and placement.
+    // LensStare.AlteredBody's swap. Particles would turn into solid quads under the look.
     private static void Alter(Transform rig, Material look)
     {
         var eyes = new[] { Find(rig, "code_eye_left"), Find(rig, "code_eye_right") };
