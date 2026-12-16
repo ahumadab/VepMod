@@ -3,7 +3,8 @@
 //   node tooling/test-log.mjs [profile] [--grep <regex>] [--exclude <regex>]
 //   Regexes are case-sensitive: a case-blind STALK also matches every periodic [StalkApproach] body line.
 // Reads the profile's LogOutput.log* (VieuxPoulpe by default) written within half an hour of the newest: a two-instance
-// test writes two at once, and older files shift to .2, .3. The same message repeated in a row prints once, with ×count.
+// test writes two at once, each game taking LogOutput.log or the next LogOutput.log.<n> another game does not hold open,
+// so a file left by an older launch keeps its number. The same message repeated in a row prints once, with ×count.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
