@@ -22,3 +22,20 @@ output path. A modal dialog of the editor (low disk space…) blocks every comma
   this build".
 - After the rebuild, `python tooling/bundle-dump.py --bundle Ressources/vepmod_prefabs` lists the new assets.
 - A build that wrote nothing logs its error in the editor's log, `%LOCALAPPDATA%/Unity/Editor/Editor.log`.
+
+## Rendering a look on the Hallucination
+
+An Altered look is judged on renders of the Hallucination, before any rebuild or in-game test:
+
+```
+unity command script run --file ../RepoVepMod/tooling/unity/HallucinationLookPreview.cs --entry HallucinationLookPreview.Render --args '["<folder>", "Altered Look - Shadow", "Level - Manor"]' --project-path ../Repo0.5.0 --timeout 180
+```
+
+It writes `<look> - 2m.png`, `<look> - 5m.png` and `<look> - 10m.png` (1920×1080) into `<folder>` and lists them. The
+look is a material of the project, read from its sources, and the level a `Level` asset whose ambient colour and fog
+light the render; both default to the values above. The Hallucination stands at rest, grafted as in game with the
+player's flashlight (off) and map tool (out), facing a 60° camera at a player's eye height that carries the Photo's
+light. The Photo's darkening, post-processing and filters are not reproduced.
+
+The render builds a throwaway scene, then reopens the editor's scenes from disk: it refuses to run while one holds
+unsaved changes, and saves nothing in the project.
