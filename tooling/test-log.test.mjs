@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { summarizeLog } from "./test-log.mjs";
 
 const log = [
@@ -53,4 +55,71 @@ test("shows the game's errors of a launch that reached no level", () => {
         "[Error  : Unity Log] Steamworks failed to initialize. Error: SteamApi_Init failed with NoSteamClient",
         "[Error  : Unity Log] NullReferenceException: Object reference not set to an instance of an object ×2",
     ]);
+});
+
+const hallucinationLog = [
+    "[Info   :VepMod.PlayerAvatarPatch] 23:01:02.788 Local player VieuxPoulpe, Master: True",
+    "[Debug  :VepMod.HallucinationBody] 23:01:03.000 Body of Hallucination_Bob [Stalk]: lean (0, 0, 2), head (1, 0, 0)",
+    "[Debug  :VepMod.HallucinationBody] 23:01:03.100 Body of Hallucination_Bob crouches",
+    "[Debug  :VepMod.Hallucination] 23:01:03.200 Footstep of the Hallucination of Bob, 4.2 m from them",
+    "[Debug  :VepMod.Hallucination] 23:01:03.300 Hallucination of Bob stalks",
+    "[Warning:VepMod.HallucinationMovement] 23:01:03.400 Controller off NavMesh at (-10.08, 6.90, 7.54)",
+    "[Debug  :VepMod.HallucinationGaze] 23:01:03.500 Gaze of Bob on the Victim",
+    "[Debug  :VepMod.PhotoCamera] 23:01:03.600 Photo taken",
+    "[Debug  :VepMod.VoiceSampleSharing] 23:01:03.700 Sample sent",
+    "[Error  : Unity Log] NullReferenceException: Object reference not set to an instance of an object",
+].join("\r\n");
+
+test("leaves out the body's pose line and the footstep line by default, not the other lines of their sources", () => {
+    assert.deepEqual(summarizeLog(hallucinationLog), [
+        "--- 23:01:02.788 level start, local player VieuxPoulpe, Master: True",
+        "23:01:03.100 Debug HallucinationBody: Body of Hallucination_Bob crouches",
+        "23:01:03.300 Debug Hallucination: Hallucination of Bob stalks",
+        "23:01:03.400 Warning HallucinationMovement: Controller off NavMesh at (-10.08, 6.90, 7.54)",
+        "23:01:03.500 Debug HallucinationGaze: Gaze of Bob on the Victim",
+        "23:01:03.600 Debug PhotoCamera: Photo taken",
+        "23:01:03.700 Debug VoiceSampleSharing: Sample sent",
+        "[Error  : Unity Log] NullReferenceException: Object reference not set to an instance of an object",
+    ]);
+});
+
+test("prints the pose and footstep lines with all", () => {
+    const lines = summarizeLog(hallucinationLog, undefined, undefined, { all: true });
+
+    assert.ok(lines.includes("23:01:03.000 Debug HallucinationBody: Body of Hallucination_Bob [Stalk]: lean (0, 0, 2), head (1, 0, 0)"));
+    assert.ok(lines.includes("23:01:03.200 Debug Hallucination: Footstep of the Hallucination of Bob, 4.2 m from them"));
+});
+
+test("keeps only the feature's sources, the level headers and the game's errors", () => {
+    assert.deepEqual(summarizeLog(hallucinationLog, undefined, undefined, { feature: "photo" }), [
+        "--- 23:01:02.788 level start, local player VieuxPoulpe, Master: True",
+        "23:01:03.600 Debug PhotoCamera: Photo taken",
+        "[Error  : Unity Log] NullReferenceException: Object reference not set to an instance of an object",
+    ]);
+});
+
+test("matches the haunting feature's Hallucination sources by prefix", () => {
+    const lines = summarizeLog(hallucinationLog, undefined, undefined, { feature: "haunting" });
+
+    assert.ok(lines.includes("23:01:03.500 Debug HallucinationGaze: Gaze of Bob on the Victim"));
+    assert.ok(!lines.some((line) => line.includes("VoiceSampleSharing")));
+});
+
+const script = fileURLToPath(new URL("./test-log.mjs", import.meta.url));
+
+test("refuses an unknown feature and names the known ones", () => {
+    const { status, stderr } = spawnSync(process.execPath, [script, "--feature", "nope"], { encoding: "utf8" });
+
+    assert.notEqual(status, 0);
+    assert.match(stderr, /photo, haunting, voice/);
+});
+
+test("lists the features and their sources in the help", () => {
+    const { status, stdout } = spawnSync(process.execPath, [script, "--help"], { encoding: "utf8" });
+
+    assert.equal(status, 0);
+    assert.match(stdout, /--all/);
+    assert.match(stdout, /photo: PhotoCamera/);
+    assert.match(stdout, /haunting: .*Hallucination\*/);
+    assert.match(stdout, /voice: VoiceRecorder/);
 });
