@@ -114,6 +114,13 @@ test("refuses an unknown feature and names the known ones", () => {
     assert.match(stderr, /photo, haunting, voice/);
 });
 
+test("refuses a feature option without a name", () => {
+    const { status, stderr } = spawnSync(process.execPath, [script, "--feature", "--all"], { encoding: "utf8" });
+
+    assert.notEqual(status, 0);
+    assert.match(stderr, /photo, haunting, voice/);
+});
+
 test("lists the features and their sources in the help", () => {
     const { status, stdout } = spawnSync(process.execPath, [script, "--help"], { encoding: "utf8" });
 

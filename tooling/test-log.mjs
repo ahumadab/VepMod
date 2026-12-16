@@ -17,11 +17,11 @@ const vepModLine = /^\[(\w+)\s*:VepMod\.(\w+)\] (\S+) (.*)$/;
 const levelStart = /Local player (.*), Master: (\w+)/;
 // The game's errors reach BepInEx through Unity's log; another mod's carry its own source.
 const gameError = /^\[(Error|Fatal)\s*: Unity Log\]/;
-// Logged every 0.5 s by each Hallucination of a dev build, and at each of its steps.
+// Copies the messages of HallucinationBody.LogPose, logged every HallucinationBody.LogInterval by each Hallucination
+// of a dev build, and of Hallucination.PlayMediumFootstep.
 const periodicLine = /^Body of .* \[.*\]: lean |^Footstep of the Hallucination of /;
 
-// A source ending in * matches every source starting with the rest.
-export const features = {
+const features = {
     photo: ["PhotoCamera", "PhotoRender", "PhotoFlash", "Photo", "LensStare", "Imitations", "DevTools", "PhotoCameraDevPage"],
     haunting: [
         "EnemyWhispral", "EnemyWhispralAnim", "Haunting", "Imitations", "LethalHallucinations", "DilatedPupils", "Whispers",
@@ -101,7 +101,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
                 "  --grep <regex>      keeps the lines it matches",
                 "  --exclude <regex>   drops the lines it matches",
                 "  --feature <name>    keeps the lines of the feature's log sources",
-                "  --all               keeps the Hallucination body's pose line and the footstep line",
+                "  --all               keeps the Hallucination body's pose line and the footstep line, which --grep needs",
                 "Features (a source ending in * matches every source starting with the rest):",
                 ...Object.entries(features).map(([name, sources]) => `  ${name}: ${sources.join(", ")}`),
             ].join("\n"),
@@ -113,7 +113,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (all) args.splice(allIndex, 1);
     const featureIndex = args.indexOf("--feature");
     const feature = featureIndex < 0 ? undefined : args.splice(featureIndex, 2)[1];
-    if (feature !== undefined && !Object.hasOwn(features, feature)) {
+    if (featureIndex >= 0 && !Object.hasOwn(features, feature ?? "")) {
         console.error(`Unknown feature ${feature}; the features: ${Object.keys(features).join(", ")}`);
         process.exit(1);
     }
