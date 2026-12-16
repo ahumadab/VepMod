@@ -1,8 +1,8 @@
 # Starts instances of a Thunderstore profile's game and waits for each to reach the main menu, a smoke test after a deploy:
 #   ./tooling/launch-game.ps1 -Profile VieuxPoulpe [-Instances 2] [-TimeoutSeconds 180] [-GamePath <REPO.exe>]
 #   ./tooling/launch-game.ps1 -Close
-# Exits non-zero when an instance misses the main menu or VepMod's load line. -Close, in this run or a later one, stops
-# only the processes this script started.
+# Exits non-zero when an instance misses the main menu or VepMod's load line. -Close, run after a launch, stops only the
+# processes this script started.
 [CmdletBinding(DefaultParameterSetName = "Launch")]
 param(
     [Parameter(Mandatory, ParameterSetName = "Launch")]
@@ -40,8 +40,8 @@ if ($Close) {
     exit 0
 }
 
-$logDir = "$env:APPDATA\Thunderstore Mod Manager\DataFolder\REPO\profiles\$Profile\BepInEx"
-$preloader = "$logDir\core\BepInEx.Preloader.dll"
+$bepInExDir = "$env:APPDATA\Thunderstore Mod Manager\DataFolder\REPO\profiles\$Profile\BepInEx"
+$preloader = "$bepInExDir\core\BepInEx.Preloader.dll"
 if (-not (Test-Path $preloader)) {
     Write-Error "No BepInEx preloader in Thunderstore profile '$Profile': $preloader"
     exit 1
@@ -56,16 +56,16 @@ function Read-Log([string]$path) {
 
 # BepInEx shares its open log for reading only, so opening it for writing fails while a game runs.
 function Get-HeldLogs {
-    Get-ChildItem $logDir -Filter "LogOutput.log*" | Where-Object {
+    Get-ChildItem $bepInExDir -Filter "LogOutput.log*" | Where-Object {
         try { [IO.File]::Open($_.FullName, "Open", "Write", "ReadWrite").Dispose(); $false } catch { $true }
     } | ForEach-Object FullName
 }
 
 # Each instance opens LogOutput.log, or the next LogOutput.log.<n> while another game holds it, so a fixed name would
 # read the wrong one: an instance's file is the first one written after its start that no game held at its start.
-function Wait-NewLog([datetime]$startedAt, [string[]]$held, [datetime]$deadline) {
-    while ((Get-Date) -lt $deadline) {
-        $log = Get-ChildItem $logDir -Filter "LogOutput.log*" |
+function Wait-NewLog($process, [datetime]$startedAt, [string[]]$held, [datetime]$deadline) {
+    while ((Get-Date) -lt $deadline -and -not $process.HasExited) {
+        $log = Get-ChildItem $bepInExDir -Filter "LogOutput.log*" |
             ForEach-Object { $_.Refresh(); $_ } |
             Where-Object { $_.LastWriteTime -ge $startedAt -and $held -notcontains $_.FullName } |
             Select-Object -First 1
@@ -88,12 +88,13 @@ foreach ($n in 1..$Instances) {
         Number = $n
         Process = $process
         StartedAt = $startedAt
-        Log = Wait-NewLog $startedAt $held $deadline
+        Log = Wait-NewLog $process $startedAt $held $deadline
         MenuAt = $null
     }
 }
 
 $mainMenu = "Leave to Main Menu"
+$vepModLoaded = "com\.vep\.vepMod v\S+ has loaded!"
 while ((Get-Date) -lt $deadline -and ($launched | Where-Object { -not $_.MenuAt -and -not $_.Process.HasExited })) {
     foreach ($instance in $launched | Where-Object { $_.Log -and -not $_.MenuAt }) {
         if ((Read-Log $instance.Log) -match $mainMenu) { $instance.MenuAt = Get-Date }
@@ -105,15 +106,15 @@ $failed = $false
 foreach ($instance in $launched) {
     $logName = if ($instance.Log) { Split-Path $instance.Log -Leaf } else { "no log" }
     Write-Host "Instance $($instance.Number) (PID $($instance.Process.Id), $logName):"
+    $why = if ($instance.Process.HasExited) { "the game exited" } else { "timed out after $TimeoutSeconds s" }
     if (-not $instance.Log) {
-        Write-Host "  no BepInEx log written within $TimeoutSeconds s" -ForegroundColor Red
+        Write-Host "  no BepInEx log: $why" -ForegroundColor Red
         $failed = $true
         continue
     }
     $lines = @(Read-Log $instance.Log)
     $menuIndex = [array]::FindIndex($lines, [Predicate[string]] { param($line) $line -match $mainMenu })
     if ($menuIndex -lt 0) {
-        $why = if ($instance.Process.HasExited) { "the game exited" } else { "timed out after $TimeoutSeconds s" }
         Write-Host "  main menu not reached: $why" -ForegroundColor Red
         Write-Host "  last line: $($lines[-1])"
         $failed = $true
@@ -124,12 +125,13 @@ foreach ($instance in $launched) {
         Write-Host "  main menu reached in $seconds s" -ForegroundColor Green
     }
     $beforeMenu = $lines | Select-Object -First $menuIndex
-    $loaded = $beforeMenu -match "com\.vep\.vepMod v\S+ has loaded!"
+    $loaded = $beforeMenu -match $vepModLoaded
     if (-not $loaded) {
         Write-Host "  VepMod's load line missing" -ForegroundColor Red
         $failed = $true
     }
-    $beforeMenu -match "com\.vep\.vepMod v\S+ has loaded!|^\[(Error|Fatal)\s*:\s*(Unity Log|VepMod)\]" |
+    # VepMod's loggers write as VepMod and VepMod.<Class>.
+    $beforeMenu -match "$vepModLoaded|^\[(Error|Fatal)\s*:\s*(Unity Log|VepMod(\.\w+)?)\]" |
         ForEach-Object { Write-Host "  $_" }
 }
 exit [int]$failed
