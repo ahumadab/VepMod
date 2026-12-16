@@ -1,4 +1,4 @@
-# Reads a built asset bundle, which the Unity sources in Repo_04 may not match:
+# Reads a built asset bundle, which the Unity sources in Repo0.5.0 may not match:
 #   python tooling/bundle-dump.py                        lists the assets of Ressources/vepmod_prefabs
 #   python tooling/bundle-dump.py --script <Script>      prints that script's serialized fields on every object holding it,
 #                                                        references by name (EnemyWhispralAnim with --bundle Ressources/VepMod.repobundle)
