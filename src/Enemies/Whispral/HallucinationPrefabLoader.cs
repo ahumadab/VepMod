@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using VepMod.VepFramework;
@@ -15,7 +14,7 @@ public static class HallucinationPrefabLoader
     private const string PrefabName = "MyDroid";
     private const string EmbeddedBundleResourceName = "VepMod.Resources.vepmod_prefabs";
     private const string WhisperSoundPrefix = "Whisper";
-    private const string AlteredLookPrefix = "Altered Look - ";
+    private const string AlteredLookName = "Altered Look - Shadow";
     private static readonly VepLogger LOG = VepLogger.Create(nameof(HallucinationPrefabLoader));
 
     private static AssetBundle? _bundle;
@@ -25,11 +24,8 @@ public static class HallucinationPrefabLoader
     /// <summary>Empty until the bundle has loaded, and in a bundle built without them.</summary>
     public static AudioClip[] WhisperSounds { get; private set; } = Array.Empty<AudioClip>();
 
-    /// <summary>
-    ///     The candidates for the altered look, ordered by name. Empty until the bundle has loaded, and in a bundle built
-    ///     without them.
-    /// </summary>
-    public static Material[] AlteredLooks { get; private set; } = Array.Empty<Material>();
+    /// <summary>Null until the bundle has loaded, and in a bundle built without it.</summary>
+    public static Material? AlteredLook { get; private set; }
 
     public static bool IsAvailable => Prefab != null;
 
@@ -121,22 +117,13 @@ public static class HallucinationPrefabLoader
         WhisperSounds = whisperSounds.ToArray();
         LOG.Info($"{WhisperSounds.Length} Whisper sounds loaded from the bundle");
 
-        // The bundle holds other materials, those of the prefab.
-        var looksRequest = _bundle.LoadAllAssetsAsync<Material>();
-        yield return looksRequest;
+        var lookRequest = _bundle.LoadAssetAsync<Material>(AlteredLookName);
+        yield return lookRequest;
 
-        AlteredLooks = looksRequest.allAssets.OfType<Material>()
-            .Where(look => look.name.StartsWith(AlteredLookPrefix, StringComparison.Ordinal))
-            .OrderBy(look => look.name, StringComparer.Ordinal)
-            .ToArray();
-        if (AlteredLooks.Length == 0)
+        AlteredLook = lookRequest.asset as Material;
+        if (!AlteredLook)
         {
-            LOG.Warning("No altered look in the bundle: Hallucinations keep their usual body on Photos");
-        }
-        else
-        {
-            LOG.Debug($"{AlteredLooks.Length} altered looks loaded from the bundle: " +
-                      string.Join(", ", AlteredLooks.Select(look => look.name)));
+            LOG.Warning($"No {AlteredLookName} in the bundle: Hallucinations keep their usual body on Photos");
         }
 
         var assetRequest = _bundle.LoadAssetAsync<GameObject>(PrefabName);

@@ -141,7 +141,7 @@ _Avoid_: Screenshot, snapshot
 _French_: la photo
 
 **Altered look**:
-The dark, paranormal look a Hallucination's body takes on a Photo, its eyes left as they are; until one is chosen in game, the mod's bundle ships several candidates, and a Photo wears the first unless the dev key picked another.
+The dark, paranormal look a Hallucination's body takes on a Photo, its eyes left as they are: a black body fraying into smoke, the Photo darkened around its eyes.
 _French_: l'apparence altérée
 
 **Photographer**:

@@ -17,12 +17,8 @@ internal sealed class LensStare : IDisposable
     private static readonly VepLogger LOG = VepLogger.Create<LensStare>();
     private static readonly int DarkenAroundId = Shader.PropertyToID("_DarkenAround");
 
-#if DEBUG
-    private static int _alteredLook;
-#endif
-
     private readonly Pose _lens;
-    private readonly Material? _look = AlteredLook;
+    private readonly Material? _look = HallucinationPrefabLoader.AlteredLook;
     private readonly List<Face> _faces = new();
 
     public LensStare(Pose lens)
@@ -30,32 +26,8 @@ internal sealed class LensStare : IDisposable
         _lens = lens;
     }
 
-    /// <summary>The first candidate, unless the dev key switched to another; null in a bundle without them.</summary>
-    private static Material? AlteredLook
-    {
-        get
-        {
-            var looks = HallucinationPrefabLoader.AlteredLooks;
-            if (looks.Length == 0) return null;
-#if DEBUG
-            return looks[_alteredLook % looks.Length];
-#else
-            return looks[0];
-#endif
-        }
-    }
-
-    public static string AlteredLookName => AlteredLook ? AlteredLook!.name : "none, the usual body";
-
-#if DEBUG
-    /// <summary>The next candidate, back to the first after the last.</summary>
-    public static string SwitchAlteredLook()
-    {
-        var count = HallucinationPrefabLoader.AlteredLooks.Length;
-        _alteredLook = count == 0 ? 0 : (_alteredLook + 1) % count;
-        return $"{AlteredLookName} ({_alteredLook + 1}/{count})";
-    }
-#endif
+    public static string AlteredLookName =>
+        HallucinationPrefabLoader.AlteredLook ? HallucinationPrefabLoader.AlteredLook!.name : "none, the usual body";
 
     /// <summary>
     ///     How much the altered look darkens the Photo around the Hallucinations (the presence), 0 for not at all: their
