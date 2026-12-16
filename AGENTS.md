@@ -24,7 +24,11 @@ HUD (`WriteHud`); `DevTools` shows one page at a time, PageUp / PageDown switchi
 A criterion that depends on a mod option: read its value in the profile's `BepInEx/config/com.vep.vepMod.cfg` (the
 plugin's GUID; other VepMod `.cfg` files there are stale), and the plan names the value each test needs, which the
 tester switches in game through REPOConfig. Then deploy the build
-(`./build-dev.ps1 -DeployTo <profile>`) and name the commit that went, so the tester runs what you ask about. Work with
+(`./build-dev.ps1 -DeployTo <profile>`) and name the commit that went, so the tester runs what you ask about. Before
+handing it over, `./tooling/launch-game.ps1 -Profile <profile> [-Instances 2]` starts the game and checks each instance
+reaches the main menu with VepMod loaded (non-zero exit otherwise), and `-Close` stops the instances it started. It runs
+`REPO.exe` as a process: started from a Windows shortcut (`.lnk`), the game freezes at `Using Windows.Gaming.Input`,
+unmodded too. Work with
 criteria seen in game is handed back with that deploy and the test plan, in the same reply.
 After the test, `node tooling/test-log.mjs [--grep <regex>] [--exclude <regex>]` prints VepMod's lines and the game's errors from every
 instance's log of that test, one section per level, with its local player and Master. A Photo lands in
