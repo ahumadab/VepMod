@@ -26,11 +26,8 @@ internal sealed class LensStare : IDisposable
         _lens = lens;
     }
 
-    public static string AlteredLookName =>
-        HallucinationPrefabLoader.AlteredLook ? HallucinationPrefabLoader.AlteredLook!.name : "none, the usual body";
-
     /// <summary>
-    ///     How much the altered look darkens the Photo around the Hallucinations (the presence), 0 for not at all: their
+    ///     How much the altered look darkens the Photo around the Hallucinations, 0 for not at all: their
     ///     own materials cannot reach past their outline.
     /// </summary>
     public float Darkening => _look && _look!.HasProperty(DarkenAroundId) ? _look.GetFloat(DarkenAroundId) : 0f;
@@ -222,7 +219,7 @@ internal sealed class LensStare : IDisposable
     // whose screen is text.
     private sealed class AlteredBody
     {
-        // The player's own texture and colour, which a candidate may keep (the presence's dead colours).
+        // The player's own texture and colour, which the altered look may keep.
         private static readonly int AlbedoTexture = Shader.PropertyToID("_AlbedoTexture");
         private static readonly int AlbedoColor = Shader.PropertyToID("_AlbedoColor");
         private static readonly int[] AlbedoPlacement =

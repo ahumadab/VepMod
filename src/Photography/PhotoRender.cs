@@ -15,7 +15,7 @@ namespace VepMod.Photography;
 /// </summary>
 internal static class PhotoRender
 {
-    // The game's own render size at its base setting.
+    // Chosen in game: some three times the pixels of the game's own render at its base setting, 752 x 423.
     private const int Width = 1280; // px
     private const int Height = 720; // px
 
@@ -61,7 +61,7 @@ internal static class PhotoRender
             LOG.Debug($"Photo rendered: lens at {lens.Position:F2}, direction {lens.Rotation * Vector3.forward:F2}, " +
                       $"field of view {lens.FieldOfView:F0}°, " +
                       $"{(lens.BlackAndWhite ? "yellowed black and white" : "colour")}, " +
-                      $"altered look {LensStare.AlteredLookName}, " +
+                      $"altered look {HallucinationPrefabLoader.AlteredLookName}, " +
                       $"{hiding.Count} renderers of the Photo Camera and its grab beams hidden, {body.Framing(lens)}, " +
                       $"layers {string.Join(", ", LeftOutLayers)} left out, flashlight " +
                       $"{(!flashlight ? "missing" : flashlight.LightActive ? "on" : "off")}, " +
@@ -101,7 +101,7 @@ internal static class PhotoRender
         pixels.Apply();
         if (LOG.DebugEnabled)
         {
-            LOG.Debug($"Photo darkened around {eyes.Count} Hallucinations by {LensStare.AlteredLookName}, strength " +
+            LOG.Debug($"Photo darkened around {eyes.Count} Hallucinations, strength " +
                       $"{strength:F2}: eyes at {string.Join(", ", eyes.Select(eye => $"{eye:F0} px"))}");
         }
     }

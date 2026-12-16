@@ -141,7 +141,7 @@ _Avoid_: Screenshot, snapshot
 _French_: la photo
 
 **Altered look**:
-The dark, paranormal look a Hallucination's body takes on a Photo, its eyes left as they are: a black body fraying into smoke, the Photo darkened around its eyes.
+The dark, paranormal look a Hallucination's body takes on a Photo, its eyes left as they are: a black body fraying into smoke, the Photo darkening beyond a clear circle around its eyes.
 _French_: l'apparence altérée
 
 **Photographer**:
@@ -154,9 +154,9 @@ _Avoid_: Ammo, charges
 _French_: la pellicule
 
 **Flash**:
-The light a Photo Camera gives off when a player's press takes a Photo, seen by every player: as bright as the game's flash, but no player tumbles and no enemy is stunned; softer and without sparks for a player with the game's photosensitivity option on. A shock's Photo has none.
+The light and sound a Photo Camera gives off when a player's press takes a Photo, seen by every player: as bright as the game's flash, but no player tumbles and no enemy is stunned; softer and without sparks for a player with the game's photosensitivity option on. A shock's Photo has none.
 _French_: le flash
 
 **Shock**:
-A blow hard enough to damage a Photo Camera, which then goes off as the game's flash, like any of the game's camera valuables; it takes a Photo for its Photographer when its Film allows, even when it destroys the Photo Camera.
+A medium or heavy blow to a Photo Camera, which then goes off as the game's flash, like any of the game's camera valuables; it takes a Photo when it has a Photographer and its Film allows, even when it destroys the Photo Camera.
 _French_: le choc
