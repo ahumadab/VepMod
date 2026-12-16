@@ -12,11 +12,12 @@
 1. [Overview](#overview)
 2. [The Whispral](#the-whispral)
 3. [Hallucinations](#hallucinations)
-4. [Audio System](#audio-system)
-5. [Configuration Settings](#configuration-settings)
-6. [Effects on the Player](#effects-on-the-player)
-7. [FAQ](#faq)
-8. [Troubleshooting](#troubleshooting)
+4. [Photo Cameras](#photo-cameras)
+5. [Audio System](#audio-system)
+6. [Configuration Settings](#configuration-settings)
+7. [Effects on the Player](#effects-on-the-player)
+8. [FAQ](#faq)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 ## Overview
@@ -93,6 +94,56 @@ Hallucinations have an animated eyelid system:
 - The mod detects whether the player is looking at a Hallucination using the **camera dot product**
 - Detection threshold: viewing angle < 30 degrees
 - Limited detection distance (30 units)
+
+---
+
+## Photo Cameras
+
+Two of the game's valuables are cameras: the manor's old one and the small arctic one. With the mod, both take photos.
+
+### Taking a Photo
+
+1. Grab the Photo Camera and turn its lens towards what you want on the Photo: the Photo shows what the lens faces, not
+   what you are looking at
+2. Press the **Interact** key (E by default)
+
+Turn the lens towards yourself for a selfie: your own body is on the Photo, cosmetics included. The manor's Photo Camera
+gives yellowed black and white Photos, the arctic one gives colour Photos.
+
+The Photo is lit from the lens, so it shows something even in a dark room. Neither the HUD nor the names of the players
+are on it. The host needs the mod; without it, the Photo Cameras stay ordinary valuables.
+
+Everyone around sees and hears the flash. The flash of a Photo you ask for is harmless: it knocks nobody down and stuns
+no enemy. With the game's photosensitivity setting on, it fades in softly and throws no sparks. The flash of a Photo
+Camera damaged by a shock stays the game's own, which knocks down and stuns.
+
+While a Whispral is attached to you, your Photos show what you see: your Hallucinations are on them, the teammates they
+hide are not. Take a good look at them.
+
+### Throwing it
+
+A shock that damages the Photo Camera takes a Photo as well, from where it hit. Drop it down the stairs or throw it
+across the room: the Photo goes to the last player who held it, up to 3 seconds after they let go. The shock that
+destroys the Photo Camera takes a last one.
+
+- It uses the Film and the 3 seconds between two Photos like any other: a Photo Camera that bounces takes a single Photo
+- If nobody has held the Photo Camera for 3 seconds, or the Film is empty, it flashes without taking a Photo
+- Mind that flash: it is the game's own, which knocks down and stuns everyone close by
+
+### The Film
+
+- A Photo Camera takes 3 Photos and is never refilled; the Photos left show on each Photo (`2/3`)
+- 3 seconds must pass between two Photos
+- The Film belongs to the Photo Camera, not to you: whoever takes it over gets what is left
+- Once it is empty, the Interact key gives a click that only you hear, and no Photo
+
+### Keeping the Photos
+
+- The Photo shows for 4 seconds at the bottom right of your screen; a newer one replaces it
+- It is saved as a PNG in the `REPO` folder of your Windows pictures, named after the date and time
+- Only the player who pressed the key, or who last held a Photo Camera damaged by a shock, gets it: nobody else sees it
+  or receives it
+- The mod never deletes a Photo: they stay on your disk, even without the mod, until you delete them yourself
 
 ---
 
@@ -215,7 +266,7 @@ Some clues:
 
 ### Q: Does the mod work in solo?
 
-No. The mod requires multiplayer, as hallucinations copy other players.
+The Photo Cameras do. The Whispral requires multiplayer, as hallucinations copy other players.
 
 ### Q: Are the voices really my teammates’ voices?
 

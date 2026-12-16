@@ -8,6 +8,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.AI;
 using VepMod.Enemies.Whispral;
+using VepMod.Photography;
 using VepMod.VepFramework;
 #if !VEPMOD_NO_VAD
 using VepMod.VepFramework.Audio;
@@ -36,6 +37,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
     private const float NearestRefreshInterval = 0.4f; // s between two cache refreshes
     private const float SpawnTimerRunOut = 0.01f; // s
     private const float EndOfLevelReplayDuration = 1f; // s
+    private const float PhotoCameraDropHeight = 0.5f; // m, above the aim
 
     private static readonly VepLogger LOG = VepLogger.Create<HallucinationDevTools>();
 
@@ -44,6 +46,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
     private Hallucination? _lastDropped;
     private float _lastDropTime;
     private Hallucination? _nearest;
+    private PhotoCamera? _nearestPhotoCamera;
     private float _nearestRefreshTimer;
     private bool _hudVisible = true;
     private int _otherPlayerIndex = -1;
@@ -89,11 +92,19 @@ public sealed class HallucinationDevTools : MonoBehaviour
         if (Pressed(KeyCode.Keypad6, true)) ReplayWavFolderThroughVad();
 #endif
 
+        if (Pressed(KeyCode.Home)) SpawnPhotoCamera(PhotoLens.ArcticValuable);
+        if (Pressed(KeyCode.Home, true)) SpawnPhotoCamera(PhotoLens.ManorValuable);
+        if (Pressed(KeyCode.End)) ReplaceNearestFilm(Film.Capacity);
+        if (Pressed(KeyCode.End, true)) ReplaceNearestFilm(0);
+        if (Pressed(KeyCode.PageUp)) ShockNearestPhotoCamera(false);
+        if (Pressed(KeyCode.PageUp, true)) ShockNearestPhotoCamera(true);
+
         _nearestRefreshTimer -= Time.deltaTime;
         if (_nearestRefreshTimer <= 0f)
         {
             _nearestRefreshTimer = NearestRefreshInterval;
             RefreshNearest();
+            _nearestPhotoCamera = NearestPhotoCamera();
         }
     }
 
@@ -329,7 +340,8 @@ public sealed class HallucinationDevTools : MonoBehaviour
 
     // The keypad keeps the dev keys clear of the F keys other debug mods (Imperium) take. Ctrl is the only modifier:
     // on Windows, Shift turns a keypad digit into a navigation key while Num Lock is on, and Alt with keypad digits
-    // types a character code.
+    // types a character code. Every keypad key is taken, so the Photography keys sit on the navigation cluster, which the
+    // game reads only in its debug console.
     private static bool Pressed(KeyCode key, bool ctrl = false)
     {
         return Input.GetKeyDown(key) &&
@@ -560,6 +572,81 @@ public sealed class HallucinationDevTools : MonoBehaviour
         LOG.Info($"DevTools: spawned a Whispral at {point}.");
     }
 
+    // Its lens faces where the tester looks.
+    private static void SpawnPhotoCamera(string valuable)
+    {
+        if (!SemiFunc.IsMasterClientOrSingleplayer() || !TryGetAimPoint(out var point)) return;
+
+        var prefab = REPOLib.Modules.Valuables.AllValuables.FirstOrDefault(prefab => prefab.PrefabName == valuable);
+        if (prefab == null)
+        {
+            LOG.Warning($"DevTools: {valuable} not found among the game's valuables.");
+            return;
+        }
+
+        var yaw = Camera.main!.transform.eulerAngles.y;
+        var position = point + Vector3.up * PhotoCameraDropHeight;
+        REPOLib.Modules.Valuables.SpawnValuable(prefab, position, Quaternion.Euler(0f, yaw, 0f));
+        LOG.Info($"DevTools: spawned {valuable} at {position}.");
+    }
+
+    private static PhotoCamera? NearestPhotoCamera()
+    {
+        var cam = Camera.main;
+        if (cam == null) return null;
+
+        return FindObjectsOfType<PhotoCamera>()
+            .OrderBy(photoCamera => (photoCamera.transform.position - cam.transform.position).sqrMagnitude)
+            .FirstOrDefault();
+    }
+
+    /// <summary>Null on a client, or with a warning naming the action when there is no Photo Camera.</summary>
+    private static PhotoCamera? NearestPhotoCameraOfMaster(string action)
+    {
+        if (!SemiFunc.IsMasterClientOrSingleplayer()) return null;
+
+        var photoCamera = NearestPhotoCamera();
+        if (photoCamera == null) LOG.Warning($"DevTools: no Photo Camera to {action}.");
+        return photoCamera;
+    }
+
+    private static void ReplaceNearestFilm(int photosLeft)
+    {
+        var photoCamera = NearestPhotoCameraOfMaster("change the Film of");
+        if (photoCamera == null) return;
+
+        photoCamera.DebugReplaceFilm(photosLeft);
+        LOG.Info($"DevTools: Film of {photoCamera.DebugName} set to {photosLeft}/{Film.Capacity}.");
+    }
+
+    private static void ShockNearestPhotoCamera(bool destroying)
+    {
+        var photoCamera = NearestPhotoCameraOfMaster("give a shock to");
+        if (photoCamera == null) return;
+
+        LOG.Info($"DevTools: {(destroying ? "destroying" : "medium")} shock given to {photoCamera.DebugName}.");
+        var body = photoCamera.GetComponent<PhysGrabObject>();
+        if (destroying)
+        {
+            var value = photoCamera.GetComponent<ValuableObject>().dollarValueOriginal;
+            body.impactDetector.BreakHeavy(body.centerPoint, true, value);
+        }
+        else
+        {
+            body.impactDetector.BreakMedium(body.centerPoint, true);
+        }
+    }
+
+    private string PhotoCameraSummary()
+    {
+        if (_nearestPhotoCamera == null) return "none";
+
+        var film = SemiFunc.IsMasterClientOrSingleplayer()
+            ? _nearestPhotoCamera.DebugFilm
+            : "Film known to the Master only";
+        return $"{_nearestPhotoCamera.DebugName}\n  {film}\n  Photographer: {_nearestPhotoCamera.DebugPhotographer}";
+    }
+
     private static void StunWhisprals(bool preparingOnly)
     {
         if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
@@ -771,7 +858,10 @@ public sealed class HallucinationDevTools : MonoBehaviour
                  "Ctrl+Num- switch Lethal Hallucinations (Master)\n" +
                  "Num. kill yourself | Ctrl+Num. revive the dead (Master)\n" +
                  "Num+ hurt yourself | Ctrl+Num+ heal yourself\n" +
-                 "Ctrl+NumEnter capture your voice now\n";
+                 "Ctrl+NumEnter capture your voice now\n" +
+                 "Photo Cameras (Master): Home spawn the arctic one at the aim | Ctrl+Home the manor's\n" +
+                 "  End refill the nearest one's Film | Ctrl+End empty it\n" +
+                 "  PageUp give the nearest one a medium shock | Ctrl+PageUp one that destroys it\n";
 #if !VEPMOD_NO_VAD
         sb += "Ctrl+Num6 replay AudioFiles through VAD (see log)\n";
 #endif
@@ -794,6 +884,7 @@ public sealed class HallucinationDevTools : MonoBehaviour
 
         sb += $"\n\nWhisprals (timers on the Master):{WhispralsSummary()}";
         sb += $"\nLocal Whisper: {Whispers.Summary}";
+        sb += $"\nNearest Photo Camera: {PhotoCameraSummary()}";
         sb += $"\n\nLethal Hallucinations: {LethalHallucinations.Summary}" +
               $"\nLast Capture: {VoiceSampleSharing.LastCaptureVerdict ?? "none yet"}";
 
