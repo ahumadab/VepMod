@@ -22,8 +22,9 @@ internal static class PhotoRender
     private const float LightIntensity = 2f;
     private const float LightRange = 20f; // m, the light of the game's own flash
 
-    // How far the darkening around the Hallucinations reaches past them, in heights of the Photo, and the size of its
-    // dirt.
+    // Around the eyes of the Hallucinations, in heights of the Photo: how far the Photo stays clear, then how far
+    // the darkening takes to reach its full strength; and the size of its dirt. The same at any distance from the lens.
+    private const float ClearAroundEyes = 0.12f;
     private const float DarkeningReach = 0.6f;
     private const float DirtScale = 0.02f; // per px
 
@@ -75,8 +76,8 @@ internal static class PhotoRender
         var strength = stare.Darkening;
         if (strength <= 0f) return;
 
-        var areas = stare.AreasOnPhoto(toPixel, new Rect(0, 0, pixels.width, pixels.height));
-        if (areas.Count == 0) return;
+        var eyes = stare.EyesOnPhoto(toPixel, new Rect(0, 0, pixels.width, pixels.height));
+        if (eyes.Count == 0) return;
 
         var colours = pixels.GetPixels32();
         var dirtOffset = UnityEngine.Random.value * 100f;
@@ -85,8 +86,9 @@ internal static class PhotoRender
             for (var x = 0; x < pixels.width; x++)
             {
                 var away = float.MaxValue;
-                foreach (var area in areas) away = Mathf.Min(away, DistanceTo(area, x, y));
-                var darkness = Mathf.SmoothStep(0f, 1f, away / (DarkeningReach * pixels.height));
+                foreach (var eye in eyes) away = Mathf.Min(away, Vector2.Distance(eye, new Vector2(x, y)));
+                var darkness = Mathf.SmoothStep(0f, 1f,
+                    (away / pixels.height - ClearAroundEyes) / DarkeningReach);
                 var dirt = Mathf.PerlinNoise(x * DirtScale + dirtOffset, y * DirtScale);
                 var kept = Mathf.Clamp01(1f - strength * darkness * (CleanDarkening + DirtDarkening * dirt));
                 var i = y * pixels.width + x;
@@ -98,16 +100,9 @@ internal static class PhotoRender
         pixels.Apply();
         if (LOG.DebugEnabled)
         {
-            LOG.Debug($"Photo darkened around {areas.Count} Hallucinations by {LensStare.AlteredLookName}, strength " +
-                      $"{strength:F2}: {string.Join(", ", areas.Select(area => $"{area.width:F0} x {area.height:F0} px at {area.center:F0}"))}");
+            LOG.Debug($"Photo darkened around {eyes.Count} Hallucinations by {LensStare.AlteredLookName}, strength " +
+                      $"{strength:F2}: eyes at {string.Join(", ", eyes.Select(eye => $"{eye:F0} px"))}");
         }
-    }
-
-    private static float DistanceTo(Rect area, int x, int y)
-    {
-        var dx = Mathf.Max(area.xMin - x, 0f, x - area.xMax);
-        var dy = Mathf.Max(area.yMin - y, 0f, y - area.yMax);
-        return Mathf.Sqrt(dx * dx + dy * dy);
     }
 
     // The level renders in linear colours, but the pixels read back are gamma-encoded, as Color.grayscale expects them.

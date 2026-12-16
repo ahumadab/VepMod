@@ -63,11 +63,11 @@ internal sealed class LensStare : IDisposable
     /// </summary>
     public float Darkening => _look && _look!.HasProperty(DarkenAroundId) ? _look.GetFloat(DarkenAroundId) : 0f;
 
-    /// <summary>Where the Hallucinations the lens sees stand on the Photo, in pixels, cut to its frame.</summary>
+    /// <summary>Where the eyes of the Hallucinations the lens sees are on the Photo, in pixels.</summary>
     /// <param name="toPixel">A point of the level to its pixel on the Photo, and its depth in front of the lens.</param>
-    public List<Rect> AreasOnPhoto(Func<Vector3, Vector3> toPixel, Rect frame)
+    public List<Vector2> EyesOnPhoto(Func<Vector3, Vector3> toPixel, Rect frame)
     {
-        return _faces.Select(face => face.AreaSeen(toPixel, frame)).OfType<Rect>().ToList();
+        return _faces.Select(face => face.EyesSeen(toPixel, frame)).OfType<Vector2>().ToList();
     }
 
     public void Dispose()
@@ -170,17 +170,21 @@ internal sealed class LensStare : IDisposable
         }
 
         // Null, with the reason logged, for a Hallucination the lens does not see.
-        public Rect? AreaSeen(Func<Vector3, Vector3> toPixel, Rect frame)
+        public Vector2? EyesSeen(Func<Vector3, Vector3> toPixel, Rect frame)
         {
-            var area = _alteredBody.AreaOnPhoto(toPixel);
+            var eyes = toPixel(BetweenEyes);
             string? unseen = null;
-            if (area == null)
+            if (!_alteredBody.Shown)
             {
-                unseen = "part of it behind the lens, or no body shown";
+                unseen = "no body shown";
             }
-            else if (!area.Value.Overlaps(frame))
+            else if (eyes.z <= 0f)
             {
-                unseen = "out of the frame";
+                unseen = "eyes behind the lens";
+            }
+            else if (!frame.Contains(eyes))
+            {
+                unseen = "eyes out of the frame";
             }
             else if (Physics.Linecast(_lens.position, BetweenEyes, out var hit, SceneryMask,
                          QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(_root))
@@ -194,9 +198,7 @@ internal sealed class LensStare : IDisposable
                 return null;
             }
 
-            var seen = area!.Value;
-            return Rect.MinMaxRect(Mathf.Max(seen.xMin, frame.xMin), Mathf.Max(seen.yMin, frame.yMin),
-                Mathf.Min(seen.xMax, frame.xMax), Mathf.Min(seen.yMax, frame.yMax));
+            return eyes;
         }
 
         public void GiveBack()
@@ -324,28 +326,8 @@ internal sealed class LensStare : IDisposable
             }
         }
 
-        // Where the altered body stands on the Photo; null when part of it is behind the lens.
-        public Rect? AreaOnPhoto(Func<Vector3, Vector3> toPixel)
-        {
-            var shown = _recorded.Select(recorded => recorded.Renderer)
-                .Where(renderer => renderer && renderer.enabled && renderer.gameObject.activeInHierarchy).ToList();
-            if (shown.Count == 0) return null;
-
-            var bounds = shown[0].bounds;
-            foreach (var renderer in shown) bounds.Encapsulate(renderer.bounds);
-            var min = new Vector2(float.MaxValue, float.MaxValue);
-            var max = new Vector2(float.MinValue, float.MinValue);
-            for (var corner = 0; corner < 8; corner++)
-            {
-                var pixel = toPixel(bounds.center + Vector3.Scale(bounds.extents,
-                    new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner & 4) / 2 - 1)));
-                if (pixel.z <= 0f) return null;
-                min = Vector2.Min(min, pixel);
-                max = Vector2.Max(max, pixel);
-            }
-
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
+        public bool Shown => _recorded.Any(recorded =>
+            recorded.Renderer && recorded.Renderer.enabled && recorded.Renderer.gameObject.activeInHierarchy);
 
         public void GiveBack()
         {
