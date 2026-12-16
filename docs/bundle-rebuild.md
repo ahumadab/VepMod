@@ -2,7 +2,7 @@
 
 The bundle is built in Unity 6000.3.17f1 from `../Repo0.5.0`, then `build-dev.ps1` embeds `Ressources/vepmod_prefabs`
 in the DLL. An agent builds it itself, with the editor open, through the `unity` CLI (package `com.unity.pipeline`,
-installed in that project):
+installed in that project). `--file` is resolved from `--project-path`, hence the `../RepoVepMod/` below:
 
 ```
 unity command script eval "UnityEditor.AssetDatabase.Refresh(); return 0;" --project-path ../Repo0.5.0 --timeout 600

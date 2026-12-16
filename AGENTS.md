@@ -9,7 +9,7 @@ Asset bundle sources (prefabs, animator controllers, readable YAML): `../Repo0.5
 Adding an asset to `vepmod_prefabs` (a sound, a prefab), or rendering an Altered look on the Hallucination without the
 game: `docs/bundle-rebuild.md`.
 
-Game prefabs (readable YAML): `../Repo0.5.0/Assets/REPO/Game/Resources/` (`PlayerAvatar.prefab`, `Player Death Head.prefab`…). Read them before deciding where a game object's renderers, lights, audio sources or `Sound` sources live. `node tooling/prefab-tree.mjs <file.prefab>` prints the hierarchy with each object's components; `--refs <Script>` names the object each of that script's fields points to (`PlayerEyes.targetIdle → Eye Target Idle`).
+Game prefabs (readable YAML): `../Repo0.5.0/Assets/REPO/Game/Resources/` (`PlayerAvatar.prefab`, `Player Death Head.prefab`…). Read them before deciding where a game object's renderers, lights, audio sources or `Sound` sources live. `node tooling/prefab-tree.mjs <file.prefab>` prints the hierarchy with each object's components; `--transforms` adds its scale and height above the root (an eye height, a scaled anchor); `--refs <Script>` names the object each of that script's fields points to (`PlayerEyes.targetIdle → Eye Target Idle`).
 
 Unity's modules as the game ships them (`UnityEngine.*Module.dll`): `../Repo0.5.0/AssetRipperOutput/AuxiliaryFiles/GameAssemblies/`. Read them before relying on an attribute or a base class of a Unity type (`[RequireComponent]` on `AudioLowPassFilter`).
 

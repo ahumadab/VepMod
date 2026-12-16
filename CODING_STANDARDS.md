@@ -16,7 +16,9 @@ belongs to the tooling, not here.
 - A member that only forwards to another object is a finding: callers talk to the module that owns the behaviour.
 - Other modules read state through the owner's interface. Public mutable flags written by one class and read by its
   siblings are a finding.
-- Each fact has one home: a distance, a timing, a file format, a sample rate is defined once.
+- Each fact has one home: a distance, a timing, a file format, a sample rate is defined once. A script of
+  `tooling/unity/` runs in an editor that cannot load the mod's DLL: it copies the values it imitates, each naming its
+  source (`// PhotoLens.StartingFieldOfView`).
 - Logic that can run without Unity or Photon lives in plain C# behind the MonoBehaviour, and is tested there.
 
 ## Lifecycle
