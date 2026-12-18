@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || exit 0",
+    "architecture": "likec4 start docs/architecture",
     "check": "node tooling/check.mjs",
     "format": "node tooling/check.mjs fix",
     "format:check": "node tooling/check.mjs format",
@@ -17,6 +18,7 @@
   "license": "ISC",
   "devDependencies": {
     "@release-it/conventional-changelog": "^10.0.4",
+    "likec4": "^1.62.0",
     "release-it": "^19.2.2"
   }
 }
