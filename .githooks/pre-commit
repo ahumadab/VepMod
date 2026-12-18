@@ -9,4 +9,8 @@ develop | main)
     fi
     ;;
 esac
+if git diff --cached --name-only --diff-filter=ACMR | grep -q '^docs/architecture/.*\.c4$'; then
+    npx --no-install likec4 export jpg docs/architecture -o docs/architecture/images --flat --sequence || exit 1
+    git add docs/architecture/images
+fi
 exec npm run --silent format:check -- --staged

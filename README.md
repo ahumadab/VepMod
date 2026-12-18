@@ -33,4 +33,5 @@ A shock that damages a Photo Camera takes a Photo too, for whoever held it last:
 
 ## Developer Documentation
 
+- [Architecture](docs/architecture/README.md) — the mod's parts and main flows, as C4 diagrams
 - [VAD Integration](docs/vad-integration.md) — voice activity detection: benchmark methodology and results, fail-open, packaging
