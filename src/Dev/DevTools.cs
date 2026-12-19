@@ -60,6 +60,9 @@ public sealed class DevTools : MonoBehaviour
 
     private void Update()
     {
+        // By default the game reads PageUp and PageDown only in its debug console, the left and right arrows only there
+        // and in its menus. The arrows are for a laptop whose PageUp and PageDown sit on the keypad: Parsec sends them as
+        // Keypad9 and Keypad3.
         if (Pressed(KeyCode.PageDown) || Pressed(KeyCode.RightArrow)) Show(_shown + 1);
         if (Pressed(KeyCode.PageUp) || Pressed(KeyCode.LeftArrow)) Show(_shown - 1);
         if (Pressed(KeyCode.KeypadEnter)) _hudVisible = !_hudVisible;
@@ -82,9 +85,7 @@ public sealed class DevTools : MonoBehaviour
 
     // The keypad keeps the dev keys clear of the F keys other debug mods (Imperium) take. Ctrl is the only modifier:
     // on Windows, Shift turns a keypad digit into a navigation key while Num Lock is on, and Alt with keypad digits
-    // types a character code. The pages switch on PageUp and PageDown, which the game reads only in its debug console, and
-    // on the left and right arrows, which it reads only there and in its menus: a laptop whose PageUp and PageDown sit on
-    // the keypad sends them as Keypad9 and Keypad3 through Parsec.
+    // types a character code.
     internal static bool Pressed(KeyCode key, bool ctrl = false)
     {
         return Input.GetKeyDown(key) &&
