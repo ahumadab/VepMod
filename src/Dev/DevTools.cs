@@ -26,7 +26,8 @@ public sealed class DevTools : MonoBehaviour
     private static readonly Color HudBackground = new(0f, 0f, 0f, 0.8f);
 
     private static readonly string BottomLine =
-        $"\n{DevHud.KeyName("PageUp")} / {DevHud.KeyName("PageDown")} previous / next page | " +
+        $"\n{DevHud.KeyName("PageUp")} / {DevHud.KeyName("PageDown")} or {DevHud.KeyName("Left")} / {DevHud.KeyName("Right")} " +
+        "previous / next page | " +
         $"{DevHud.KeyName("NumEnter")} hide the HUD (keypad keys need Num Lock on)";
 
     private readonly DevHud _hud = new();
@@ -59,8 +60,8 @@ public sealed class DevTools : MonoBehaviour
 
     private void Update()
     {
-        if (Pressed(KeyCode.PageDown)) Show(_shown + 1);
-        if (Pressed(KeyCode.PageUp)) Show(_shown - 1);
+        if (Pressed(KeyCode.PageDown) || Pressed(KeyCode.RightArrow)) Show(_shown + 1);
+        if (Pressed(KeyCode.PageUp) || Pressed(KeyCode.LeftArrow)) Show(_shown - 1);
         if (Pressed(KeyCode.KeypadEnter)) _hudVisible = !_hudVisible;
         _pages[_shown].ReadKeys();
 
@@ -81,8 +82,9 @@ public sealed class DevTools : MonoBehaviour
 
     // The keypad keeps the dev keys clear of the F keys other debug mods (Imperium) take. Ctrl is the only modifier:
     // on Windows, Shift turns a keypad digit into a navigation key while Num Lock is on, and Alt with keypad digits
-    // types a character code. PageUp and PageDown, which switch the pages, sit on the navigation cluster, which the game
-    // reads only in its debug console.
+    // types a character code. The pages switch on PageUp and PageDown, which the game reads only in its debug console, and
+    // on the left and right arrows, which it reads only there and in its menus: a laptop whose PageUp and PageDown sit on
+    // the keypad sends them as Keypad9 and Keypad3 through Parsec.
     internal static bool Pressed(KeyCode key, bool ctrl = false)
     {
         return Input.GetKeyDown(key) &&

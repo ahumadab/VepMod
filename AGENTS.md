@@ -26,7 +26,8 @@ but off the NavMesh), and you read them after the test to confirm each acceptanc
 in-game test, map every acceptance criterion to the action that triggers it and the `Debug` line that proves it, with
 the data behind it. An action the tester cannot trigger at will (a command the Master
 sends, a state reached only by chance, a bound) gets a key on its domain's page in `src/Dev/` (`HallucinationDevPage`, `WhispralDevPage`…), which lists it in the
-HUD (`WriteHud`); `DevTools` shows one page at a time, PageUp / PageDown switching them.
+HUD (`WriteHud`); `DevTools` shows one page at a time, PageUp / PageDown or the left / right arrows
+switching them.
 A criterion that depends on a mod option: read its value in the profile's `BepInEx/config/com.vep.vepMod.cfg` (the
 plugin's GUID; other VepMod `.cfg` files there are stale), and the plan names the value each test needs, which the
 tester switches in game through REPOConfig. Then deploy the build
