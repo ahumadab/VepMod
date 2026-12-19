@@ -1,5 +1,6 @@
 // npm run release:start [version] [--dry-run] (AGENTS.md, Git workflow).
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { aheadBehind, dryRun, fail, fetchOnCleanTree, git, gitSucceeds, run } from "./release.mjs";
 
@@ -53,6 +54,13 @@ if (!hotfix && git("branch", "--all", "--list", releaseBranch, `origin/${release
     fail(
         `${releaseBranch} already exists: finish that release, or delete the branch (git branch -D ${releaseBranch}, git push origin --delete ${releaseBranch}) and start again.`,
     );
+}
+
+// Written by hand for the players, unlike the root CHANGELOG.md: it is the one Thunderstore shows.
+const playersChangelog = "thunderstore/CHANGELOG.md";
+const entries = existsSync(playersChangelog) ? readFileSync(playersChangelog, "utf8").split(/\r?\n/) : [];
+if (!entries.includes(`## ${version}`)) {
+    fail(`${playersChangelog} has no "## ${version}" section: write what changes for the players first.`);
 }
 
 console.log(`Releasing ${version} from ${releaseBranch}.`);

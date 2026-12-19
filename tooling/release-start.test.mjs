@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -83,6 +83,20 @@ test("refuses a version whose release branch exists", (t) => {
 
     assert.notEqual(run.status, 0);
     assert.match(run.stderr, /release\/1\.1\.0 already exists/);
+});
+
+test("refuses a version the players' changelog does not describe", (t) => {
+    const clone = cloneOnDevelop(t);
+    mkdirSync(join(clone, "thunderstore"));
+    writeFileSync(join(clone, "thunderstore", "CHANGELOG.md"), "# Changelog\n\n## 1.0.0\n");
+    git(clone, "add", ".");
+    git(clone, "commit", "-q", "-m", "docs: players' changelog");
+    git(clone, "push", "-q", "origin", "develop");
+
+    const run = releaseStartIn(clone, "1.1.0");
+
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /thunderstore\/CHANGELOG\.md has no "## 1\.1\.0" section/);
 });
 
 test("refuses a hotfix branch not cut from main", (t) => {

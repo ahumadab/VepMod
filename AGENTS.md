@@ -61,7 +61,13 @@ Gitflow, with `develop` as the default branch:
   has reviewed the branch.
 - `release/<version>` and `hotfix/<slug>` merge into `main`, then back into `develop`.
 
-To publish a version, run `npm run release:start [version]` from an up-to-date `develop` (or a `hotfix/<slug>` cut from
+The Thunderstore page has its own files, in `thunderstore/`: `README.md`, `CHANGELOG.md` and the manifest's description
+are written for players and promotional, and tell them that their voices are recorded. The root `README.md` and
+`CHANGELOG.md` are GitHub's. No page for players, `WIKI.md` included, says or hints what a Photo does to a Hallucination:
+they find it out, and read "surprises" at most.
+
+To publish a version, first merge its `## <version>` section into `thunderstore/CHANGELOG.md` (`release:start` refuses
+without it), then run `npm run release:start [version]` from an up-to-date `develop` (or a `hotfix/<slug>` cut from
 `main`): it commits the version bump and the `CHANGELOG.md` on `release/<version>` and opens its PR against `main`.
 Merge that PR with a merge commit, never a squash, then run `npm run release:finish` from an up-to-date `main`: it
 builds `dist/VieuxPoulpe-VepMod-<version>.zip`, tags the version and merges `main` back into `develop`. Uploading the zip
