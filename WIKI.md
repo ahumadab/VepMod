@@ -118,7 +118,7 @@ no enemy. With the game's photosensitivity setting on, it fades in softly and th
 Camera damaged by a shock stays the game's own, which knocks down and stuns.
 
 While a Whispral is attached to you, your Photos show what you see: your Hallucinations are on them, the teammates they
-hide are not. Take a good look at them.
+hide are not.
 
 ### Throwing it
 
