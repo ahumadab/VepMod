@@ -101,7 +101,7 @@ public class VepMod : BaseUnityPlugin
         {
             gameObject.AddComponent<DevTools>();
             gameObject.AddComponent<HurtWitness>();
-            Logger.LogInfo("VepMod dev tools enabled (keypad, PageUp/PageDown pages, NumEnter HUD).");
+            Logger.LogInfo("VepMod dev tools enabled.");
         }
 #endif
 
