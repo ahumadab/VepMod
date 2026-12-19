@@ -1,3 +1,9 @@
+## Architecture
+
+`docs/architecture/vepmod.c4` (LikeC4) maps the mod: its modules, the classes of each component, the client each one
+runs on, its RPCs and main flows. Read it to find where a behaviour lives; change it in the commit that adds, removes or
+moves a class, an RPC or a tooling script. `docs/architecture/README.md` shows its views.
+
 ## Game reference
 
 REPO game source, v0.5.0 (decompiled, read-only): `../Repo0.5.0/Assets/REPO/Game/Scripts/Assembly-CSharp/`, with Photon's beside it in `PhotonUnityNetworking/` and `PhotonRealtime/`. Read it before using, patching or imitating a game or Photon class (`PlayerAvatar`, `SemiFunc`, `EnemyParent`, a PUN callback…), and before stating how the game behaves in a question, ticket, spec or comment. The mod compiles against the `R.E.P.O.GameLibs.Steam` NuGet package, publicized: a private game member reads and calls directly. That package stops at 0.4.4: a game method whose signature changed in 0.5.0, even by an optional parameter, compiles to its 0.4.4 signature and throws `MissingMethodException` in game, so check a call's signature against this copy.

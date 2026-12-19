@@ -1,0 +1,651 @@
+// VepMod's architecture: `npm run architecture` opens it in the browser.
+// The words follow GLOSSARY.md; each component names the classes of src/ it covers.
+
+specification {
+    element actor {
+        style {
+            shape person
+        }
+    }
+    element system
+    element container
+    element module {
+        style {
+            opacity 10%
+        }
+    }
+    element component {
+        notation 'Runs on every client'
+    }
+    element onMaster {
+        notation 'Runs on the Master'
+        style {
+            color amber
+        }
+    }
+    element onOnePlayer {
+        notation "Runs on one player's client: the Victim's or the Photographer's"
+        style {
+            color green
+        }
+    }
+    element script {
+        notation 'Script'
+        style {
+            color secondary
+        }
+    }
+    element external {
+        notation 'External'
+        style {
+            color muted
+        }
+    }
+}
+
+model {
+    player = actor 'Player' {
+        description 'Plays REPO with the mod; every player of the lobby runs their own copy'
+    }
+    developer = actor 'Developer' {
+        description 'Builds, tests in game and releases the mod'
+    }
+
+    vepmod = system 'VepMod' {
+        description 'Adds the Whispral, which makes its Victim hallucinate their teammates, and makes the Photo Cameras take Photos'
+
+        plugin = container 'Plugin' {
+            technology 'C#, BepInEx 5, Harmony'
+            description 'VepMod.dll; src/'
+
+            entryPoint = component 'Entry point' {
+                description 'Binds the options, holds the Voice Banks and the recorder, applies the patches. VepMod'
+            }
+            logPatches = component 'Log patches' {
+                description 'Enemy spawn points, last extraction, spectating. EnemyLoggerPatch, ExtractionsCompletedLoggerPatch, SpectatePatch'
+            }
+            devTools = component 'Dev tools' {
+                description 'Debug builds only: one page of keys per domain, a HUD, a log of who gets hurt. src/Dev/'
+            }
+
+            whispral = module 'Whispral' {
+                description 'The enemy: hunts, attaches to a player, lets go'
+
+                enemy = onMaster 'Whispral' {
+                    description "Hunts on the Master; its RPCs reach every client, a Mimic's only the Victim's. EnemyWhispral"
+                }
+                presence = onMaster 'Presence' {
+                    description 'Keeps the Whispral in the level: spawn timer, return delay, roam points. Presence'
+                }
+                enemyAnim = component 'Whispral visuals' {
+                    description 'Hides the Whispral while attached, plays its sounds. EnemyWhispralAnim'
+                }
+            }
+
+            haunting = module 'Haunting' {
+                description 'What a Victim suffers, from the first Attachment to the end of the last'
+
+                hauntedState = component 'Haunting' {
+                    description 'Counts the Attachments of a player, starts and stops the Effects. Haunting, Attachments'
+                }
+                imitations = onOnePlayer 'Imitations' {
+                    technology "Victim's client"
+                    description 'Vanish and Hallucinations, for each Imitated Player. Imitations, ImitationsPatch'
+                }
+                whispers = onOnePlayer 'Whispers' {
+                    technology "Victim's client"
+                    description "Whispers around the Victim's head. Whispers, WhisperSchedule"
+                }
+                dilatedPupils = component 'Dilated Pupils' {
+                    technology "Every client but the Victim's"
+                    description 'The one Effect the teammates see. DilatedPupils'
+                }
+            }
+
+            hallucination = module 'Hallucination' {
+                description 'The fake copy of an Imitated Player, never on the network'
+
+                behaviour = onOnePlayer 'Behaviour' {
+                    technology "Victim's client"
+                    description 'State machine: Trips, Waits, Stalking, Lunge. Hallucination, Wait, TripChain, ChangeOfMind'
+                }
+                movement = onOnePlayer 'Movement' {
+                    technology "Victim's client, NavMesh"
+                    description 'HallucinationMovement, SteeringPath, MovementFriction, Avoidance'
+                }
+                gazeAndLunge = onOnePlayer 'Gaze and Lunge count' {
+                    technology "Victim's client"
+                    description 'HallucinationGaze, LungeCountdown, DeadTeammateEffect'
+                }
+                body = onOnePlayer 'Body and face' {
+                    technology "Victim's client"
+                    description 'Pose, eyes, head, Talkers. HallucinationBody, HallucinationBodyPose, HallucinationFace, AngryEyes, TalkerLook, FakePlayerAvatarPatch'
+                }
+                look = onOnePlayer 'Look and name' {
+                    technology "Victim's client"
+                    description "Clone of the Imitated Player's visuals. HallucinationVisualsClone, HallucinationVisualsRelay, StripOrder, HallucinationNameplate"
+                }
+                mimic = onOnePlayer 'Mimic' {
+                    technology "Victim's client"
+                    description 'Plays a Voice Sample, filtered, from the Hallucination. Hallucination.Mimic, AudioFilters'
+                }
+                lensStare = onOnePlayer 'Lens stare' {
+                    technology "Haunted Photographer's client"
+                    description 'Stare into the lens and Altered look, for the frame of a Photo. LensStare'
+                }
+                lethalOption = component 'Lethal Hallucinations' {
+                    description "The Master's option, shared as a room property. LethalHallucinations, JoinedRoomPatch"
+                }
+                bundleLoader = component 'Bundle loader' {
+                    description 'Hallucination prefab, Whisper sounds, Altered look. HallucinationPrefabLoader'
+                }
+            }
+
+            voice = module 'Voice' {
+                description "The players' real voices, recorded, shared and kept"
+
+                recorder = component 'Voice recorder' {
+                    technology 'Photon voice thread'
+                    description 'Cuts Captures from the microphone. LocalVoiceFramedPatch, VoiceFormatResolver, VoiceRecorder'
+                }
+                sharing = component 'Voice Sample sharing' {
+                    description "On every avatar: sends the local player's, receives the others'. VoiceSampleSharing, VoiceSampleChunks, PlayerAvatarPatch"
+                }
+                banks = component 'Voice Banks' {
+                    description 'One capped folder per player. VoiceBanks, VoiceBankKeys, WavCodec, VoiceBankMigrationPatch'
+                }
+            }
+
+            photography = module 'Photography' {
+                description "The game's two camera valuables, taking Photos"
+
+                photoCamera = component 'Photo Camera' {
+                    description 'The press, the Shock and the RPCs. PhotoCamera, ValuableCameraPatch'
+                }
+                film = onMaster 'Film' {
+                    description '3 Photos, 3 s apart. Film'
+                }
+                flash = component 'Flash' {
+                    description 'Light and sound, harmless. PhotoFlash'
+                }
+                photo = onOnePlayer 'Photo' {
+                    technology "Photographer's client"
+                    description 'From the lens pose to the preview and the file. Photo, PhotoLens, PhotoAlbum'
+                }
+                photoRender = onOnePlayer 'Photo render' {
+                    technology "Photographer's client"
+                    description 'Renders what the lens faces, darkens or ages the picture. PhotoRender'
+                }
+            }
+
+            framework = module 'VepFramework' {
+                description 'Reusable library, knows nothing of the rest (ADR-0001); src/VepFramework/'
+
+                stateMachine = component 'State machine' {
+                    description 'StateMachineComponent, StateMachineBase, StateBase'
+                }
+                speechDetector = component 'Speech detector' {
+                    description 'Share of speech in audio; absent from NoVad builds. VadAudioValidator'
+                }
+                options = component 'Option ranges' {
+                    description 'ConfigExtensions, BoundMinMaxRange, MinMaxRange, RangeValue'
+                }
+                logger = component 'Logger' {
+                    description 'Used by every module. VepLogger, InvariantLogMessage'
+                }
+                extensions = component 'Extensions' {
+                    description 'Safe folder names; tasks as coroutines, unused. FileSystemSanitizer, TaskExtensions'
+                }
+            }
+        }
+
+        whispralBundle = container 'Whispral bundle' {
+            technology 'Unity AssetBundle'
+            description 'VepMod.repobundle, beside the DLL: the Whispral prefab, exported by hand from Unity'
+        }
+        hallucinationBundle = container 'Hallucination bundle' {
+            technology 'Unity AssetBundle'
+            description 'vepmod_prefabs, embedded in the DLL: Hallucination prefab, Whisper sounds, Altered look'
+        }
+        vad = container 'WebRTC VAD' {
+            technology 'WebRtcVadSharp.dll, native WebRtcVad.dll'
+            description 'Tells speech from noise (ADR-0004)'
+        }
+        voiceBankFiles = container 'Voice Bank files' {
+            technology 'WAV'
+            description "AudioFiles/ in the game's data folder, kept across sessions"
+            style {
+                shape storage
+            }
+        }
+        photoFiles = container 'Photo files' {
+            technology 'PNG'
+            description 'REPO/ in the Windows pictures folder, never deleted'
+            style {
+                shape storage
+            }
+        }
+        optionFile = container 'Options' {
+            technology 'BepInEx config'
+            description 'BepInEx/config/com.vep.vepMod.cfg'
+            style {
+                shape storage
+            }
+        }
+    }
+
+    toolchain = system 'Toolchain' {
+        description 'Checks, builds, tests in game and releases the mod; tooling/ and the build scripts'
+
+        check = script 'npm run check' {
+            description 'Format, comments, glossary, VepFramework isolation, builds, tests. tooling/check.mjs'
+        }
+        gitHooks = script 'Git hooks' {
+            description 'Branch, format, commit message, these diagrams, merged branches. .githooks/, tooling/commit-msg.mjs'
+        }
+        tests = script 'Tests' {
+            description 'Plain C# of every module, binding of the patches, a benchmark of the VAD. tests/'
+        }
+        bundleBuild = script 'Bundle build' {
+            technology 'Unity editor script'
+            description 'tooling/unity/VepModBundle.cs'
+        }
+        inspection = script 'Asset inspection' {
+            description 'bundle-dump.py, prefab-tree.mjs, unity/HallucinationLookPreview.cs'
+        }
+        buildDev = script 'Dev build' {
+            description 'Debug DLL; -DeployTo puts it in a test profile. build-dev.ps1'
+        }
+        launchGame = script 'Game launcher' {
+            description 'Starts one or two instances, up to the main menu. tooling/launch-game.ps1'
+        }
+        testLog = script 'Test log' {
+            description "Prints an in-game test's log, level by level. tooling/test-log.mjs"
+        }
+        releaseStart = script 'npm run release:start' {
+            description 'Version, CHANGELOG.md, release branch and its PR. tooling/release-start.mjs'
+        }
+        releaseFinish = script 'npm run release:finish' {
+            description 'Zip, tag, merge back into develop. tooling/release-finish.mjs'
+        }
+        buildRelease = script 'Release build' {
+            description 'The Thunderstore package, in dist/. build-release.ps1'
+        }
+    }
+
+    game = external 'REPO' {
+        description 'The game (Unity): enemies, players, valuables, sounds, levels'
+    }
+    photon = external 'Photon' {
+        description "The game's network: RPCs and room properties (PUN), voice chat (Photon Voice)"
+    }
+    bepinex = external 'BepInEx' {
+        description 'Loads the plugin, patches the game with Harmony, stores options and logs'
+    }
+    repolib = external 'REPOLib' {
+        description "Loads the Whispral's bundle and adds it to the game's enemies"
+    }
+    thunderstore = external 'Thunderstore' {
+        description 'Where players get the mod'
+    }
+    unityProject = external 'Unity project of the game' {
+        description "../Repo0.5.0: the extracted game, with the bundles' current sources in Assets/VepMod/"
+    }
+    testProfile = external 'Test profile' {
+        description 'A Thunderstore Mod Manager profile: the deployed DLL, its options, its logs'
+    }
+    github = external 'GitHub' {
+        description 'Repository, issues, PRs and the Check workflow'
+    }
+
+    player -> game 'plays'
+    player -> vepmod.photoFiles 'finds their Photos'
+    player -> thunderstore 'installs the mod'
+
+    bepinex -> vepmod.plugin.entryPoint 'loads'
+    repolib -> vepmod.whispralBundle 'loads'
+    repolib -> game 'adds the Whispral to the enemies'
+    game -> vepmod.plugin.whispral.enemy 'spawns, hurts, warns of noises and sights'
+    game -> vepmod.plugin.photography.photoCamera 'a Shock sets the Photo Camera off'
+    game -> vepmod.plugin.voice.sharing 'a new avatar gets its sharing'
+    game -> vepmod.plugin.voice.banks "a Steam ID arrives: moves the player's old Voice Bank"
+
+    vepmod.plugin.entryPoint -> bepinex 'applies the Harmony patches'
+    vepmod.plugin.entryPoint -> repolib 'requires'
+    vepmod.plugin.logPatches -> game 'patches, to log'
+    vepmod.plugin.entryPoint -> vepmod.optionFile 'binds the options'
+    vepmod.plugin.entryPoint -> vepmod.plugin.framework.options 'binds the ranges'
+    vepmod.plugin.entryPoint -> vepmod.plugin.framework.speechDetector 'creates'
+    vepmod.plugin.entryPoint -> vepmod.plugin.voice.banks 'creates'
+    vepmod.plugin.entryPoint -> vepmod.plugin.voice.recorder 'creates'
+    vepmod.plugin.entryPoint -> vepmod.plugin.hallucination.bundleLoader 'preloads the bundle'
+    vepmod.plugin.entryPoint -> vepmod.plugin.hallucination.lethalOption 'initialises'
+    vepmod.plugin.entryPoint -> vepmod.plugin.devTools 'adds, when the option is on'
+
+    vepmod.plugin.devTools -> vepmod.plugin.hallucination.behaviour 'spawns, steers'
+    vepmod.plugin.devTools -> vepmod.plugin.whispral.enemy 'stuns, kills, asks for a Mimic'
+    vepmod.plugin.devTools -> vepmod.plugin.voice.recorder 'requests a Capture'
+    vepmod.plugin.devTools -> vepmod.plugin.photography.photoCamera 'replaces the Film, gives a Shock'
+    vepmod.plugin.devTools -> repolib 'spawns enemies and valuables'
+    vepmod.plugin.devTools -> vepmod.plugin.hallucination.mimic 'plays a Mimic'
+    vepmod.plugin.devTools -> vepmod.plugin.framework.speechDetector 'replays the Voice Samples through'
+    vepmod.plugin.devTools -> game 'hurts, heals, revives players'
+
+    vepmod.plugin.whispral.enemy -> vepmod.plugin.framework.stateMachine 'extends'
+    vepmod.plugin.whispral.enemy -> vepmod.plugin.whispral.presence 'asks for timers and roam points'
+    vepmod.plugin.whispral.enemy -> game "moves the game's enemy, sets its timers, despawns it"
+    vepmod.plugin.whispral.enemy -> vepmod.plugin.whispral.enemyAnim 'shows again, plays hurt and death'
+    vepmod.plugin.whispral.enemyAnim -> vepmod.plugin.whispral.enemy 'reads the state'
+    vepmod.plugin.whispral.enemy -> vepmod.plugin.haunting.hauntedState 'attaches, detaches'
+    vepmod.plugin.whispral.enemy -> vepmod.plugin.haunting.imitations 'asks which Hallucination speaks'
+    vepmod.plugin.whispral.enemy -> vepmod.plugin.hallucination.mimic 'has a Mimic played'
+    vepmod.plugin.whispral.enemy -> photon 'state, hunted player, Attachment, Mimic' {
+        technology 'RPC'
+    }
+
+    vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.imitations 'begins, ends'
+    vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.whispers 'begins, ends'
+    vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.dilatedPupils 'applies, removes'
+    vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination.behaviour 'creates, removes'
+    vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination.lensStare 'adds each Hallucination'
+    vepmod.plugin.haunting.imitations -> vepmod.plugin.voice.banks 'asks who has a Voice Sample'
+    vepmod.plugin.haunting.imitations -> game 'hides and mutes the Imitated Players'
+    vepmod.plugin.haunting.whispers -> vepmod.plugin.hallucination.bundleLoader 'takes a Whisper sound'
+    vepmod.plugin.haunting.whispers -> game "plays around the Victim's camera"
+    vepmod.plugin.haunting.dilatedPupils -> game "widens the Victim's pupils"
+
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.framework.stateMachine 'extends'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.bundleLoader 'instantiates the prefab'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.look 'builds the clone, the nameplate'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.movement 'sets destinations and speeds'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.body 'sets the gait and the pose, animates'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.gazeAndLunge 'reads the Gaze, runs the count'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.lethalOption 'may it end in a Lunge?'
+    vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.mimic 'speaks during a Lunge'
+    vepmod.plugin.hallucination.behaviour -> game 'plays the footsteps, forces the camera, kills the Victim'
+    vepmod.plugin.hallucination.movement -> vepmod.plugin.hallucination.behaviour 'reports a lost NavMesh'
+    vepmod.plugin.hallucination.movement -> game 'picks level points, follows the Victim'
+    vepmod.plugin.hallucination.body -> vepmod.plugin.hallucination.behaviour 'stays angry while Stalking'
+    vepmod.plugin.hallucination.body -> vepmod.plugin.hallucination.look 'poses the bones and the map tool'
+    vepmod.plugin.hallucination.body -> vepmod.plugin.hallucination.movement 'reads speed and rotation'
+    vepmod.plugin.hallucination.body -> vepmod.plugin.hallucination.gazeAndLunge 'reads the Gaze'
+    vepmod.plugin.hallucination.body -> vepmod.plugin.hallucination.mimic 'moves the head to its loudness, turns to Talkers'
+    vepmod.plugin.hallucination.body -> game "drives the game's player visuals through a fake avatar"
+    vepmod.plugin.hallucination.look -> vepmod.plugin.hallucination.gazeAndLunge 'shows the name when visible'
+    vepmod.plugin.hallucination.look -> vepmod.plugin.hallucination.behaviour 'plays the footsteps'
+    vepmod.plugin.hallucination.look -> game "clones the Imitated Player's visuals"
+    vepmod.plugin.hallucination.mimic -> vepmod.plugin.voice.banks 'picks a Voice Sample'
+    vepmod.plugin.hallucination.mimic -> game 'plays, muffled by walls'
+    vepmod.plugin.hallucination.gazeAndLunge -> game "reads the Victim's camera, plays the dead-teammate effect"
+    vepmod.plugin.hallucination.lensStare -> vepmod.plugin.hallucination.bundleLoader 'takes the Altered look'
+    vepmod.plugin.hallucination.lensStare -> vepmod.plugin.hallucination.look 'finds the bones'
+    vepmod.plugin.hallucination.lethalOption -> photon "shares the Master's option" {
+        technology 'room property'
+    }
+    vepmod.plugin.hallucination.bundleLoader -> vepmod.hallucinationBundle 'loads'
+
+    photon -> vepmod.plugin.voice.recorder 'hands over the microphone frames'
+    vepmod.plugin.voice.sharing -> vepmod.plugin.voice.recorder 'requests, takes and validates Captures'
+    vepmod.plugin.voice.sharing -> vepmod.plugin.framework.speechDetector 'checks for speech'
+    vepmod.plugin.voice.sharing -> vepmod.plugin.voice.banks 'saves sent and received Voice Samples'
+    vepmod.plugin.voice.sharing -> photon 'Voice Samples, in chunks' {
+        technology 'RPC'
+    }
+    vepmod.plugin.voice.banks -> vepmod.plugin.framework.extensions 'names the folders'
+    vepmod.plugin.voice.banks -> vepmod.voiceBankFiles 'reads, writes, drops the oldest'
+    vepmod.plugin.framework.speechDetector -> vepmod.vad 'analyses 20 ms frames'
+
+    vepmod.plugin.photography.photoCamera -> vepmod.plugin.photography.film 'asks for a Photo'
+    vepmod.plugin.photography.photoCamera -> vepmod.plugin.photography.flash 'sets off, on a press'
+    vepmod.plugin.photography.photoCamera -> vepmod.plugin.photography.photo 'takes'
+    vepmod.plugin.photography.photoCamera -> game 'reads the Interact key and who holds it'
+    vepmod.plugin.photography.photo -> game "shows the preview on the Photographer's screen"
+    vepmod.plugin.photography.photoCamera -> photon 'request, Photo taken, Photos left, empty Film' {
+        technology 'RPC'
+    }
+    vepmod.plugin.photography.photo -> vepmod.plugin.photography.photoRender 'renders'
+    vepmod.plugin.photography.photo -> vepmod.photoFiles 'saves'
+    vepmod.plugin.photography.photoRender -> vepmod.plugin.haunting.imitations 'has the Hallucinations stare'
+    vepmod.plugin.photography.photoRender -> vepmod.plugin.hallucination.lensStare 'asks where the eyes are, ends the stare'
+    vepmod.plugin.photography.photoRender -> game 'renders the level from the lens'
+    vepmod.plugin.photography.flash -> game "reuses the game's flash, without its blast"
+
+    developer -> toolchain.check 'runs'
+    developer -> toolchain.gitHooks 'commits, pushes'
+    developer -> toolchain.bundleBuild 'runs'
+    developer -> toolchain.inspection 'runs'
+    developer -> toolchain.buildDev 'runs'
+    developer -> toolchain.launchGame 'runs'
+    developer -> toolchain.testLog 'runs'
+    developer -> toolchain.releaseStart 'runs'
+    developer -> toolchain.releaseFinish 'runs'
+    developer -> thunderstore 'uploads the package by hand'
+    toolchain.gitHooks -> toolchain.check 'format on commit, everything on push'
+    developer -> github 'opens and merges PRs'
+    github -> toolchain.check 'runs on each PR, each push to develop or main'
+    toolchain.check -> toolchain.tests 'runs'
+    toolchain.bundleBuild -> unityProject 'builds the assets of'
+    toolchain.bundleBuild -> vepmod.hallucinationBundle 'writes'
+    developer -> vepmod.whispralBundle 'exports by hand, with the REPOLib SDK'
+    toolchain.inspection -> unityProject 'reads prefabs, renders the Altered look'
+    toolchain.inspection -> vepmod.whispralBundle 'lists'
+    toolchain.inspection -> vepmod.hallucinationBundle 'lists'
+    toolchain.check -> vepmod.plugin 'builds, with and without the VAD'
+    toolchain.buildDev -> vepmod.plugin 'builds in Debug'
+    toolchain.buildRelease -> vepmod.plugin 'builds in Release, packages'
+    toolchain.buildRelease -> vepmod.hallucinationBundle 'embeds in the DLL'
+    toolchain.buildRelease -> vepmod.whispralBundle 'packages'
+    toolchain.buildRelease -> vepmod.vad 'packages'
+    toolchain.buildDev -> testProfile 'deploys VepMod.dll'
+    toolchain.launchGame -> testProfile 'uses'
+    toolchain.launchGame -> game 'starts'
+    toolchain.testLog -> testProfile 'reads the logs of'
+    toolchain.releaseStart -> github 'pushes the branch, opens its PR against main'
+    toolchain.releaseFinish -> toolchain.buildRelease 'builds the package'
+    toolchain.releaseFinish -> github 'pushes the tag, main merged into develop'
+}
+
+views {
+    view index {
+        title 'VepMod in its landscape'
+        include player, vepmod, game, photon, bepinex, repolib, thunderstore
+        include vepmod -> game with {
+            title 'haunts the Victim, takes Photos'
+        }
+        include game -> vepmod with {
+            title 'spawns the Whispral, reports Shocks'
+        }
+        include vepmod -> photon with {
+            title 'RPCs, Voice Samples, room property'
+        }
+        include vepmod -> repolib with {
+            title 'requires; the dev tools spawn through it'
+        }
+    }
+
+    view containers of vepmod {
+        title 'VepMod: containers'
+        include *
+        exclude toolchain, unityProject, developer
+        include vepmod.plugin -> game with {
+            title 'haunts the Victim, takes Photos'
+        }
+        include game -> vepmod.plugin with {
+            title 'spawns the Whispral, reports Shocks'
+        }
+        include vepmod.plugin -> photon with {
+            title 'RPCs, Voice Samples, room property'
+        }
+        include vepmod.plugin -> repolib with {
+            title 'requires; the dev tools spawn through it'
+        }
+    }
+
+    view modules of vepmod.plugin {
+        title 'Plugin: modules'
+        include vepmod.plugin, vepmod.plugin.*
+        include vepmod.plugin.whispral -> vepmod.plugin.haunting with {
+            title 'attaches, detaches, picks who speaks'
+        }
+        include vepmod.plugin.haunting -> vepmod.plugin.hallucination with {
+            title 'creates, removes, takes Whisper sounds'
+        }
+        include vepmod.plugin.devTools -> vepmod.plugin.hallucination with {
+            title 'spawns, steers, plays a Mimic'
+        }
+        include vepmod.plugin.entryPoint -> vepmod.plugin.hallucination with {
+            title 'preloads the bundle, shares the lethal option'
+        }
+        include vepmod.plugin.entryPoint -> vepmod.plugin.framework with {
+            title 'binds the options, creates the speech detector'
+        }
+        include vepmod.plugin.voice -> vepmod.plugin.framework with {
+            title 'checks for speech, names the folders'
+        }
+    }
+
+    view whispralAndHaunting {
+        title 'The Whispral and the Haunting'
+        include
+            vepmod.plugin.whispral, vepmod.plugin.whispral.*,
+            vepmod.plugin.haunting, vepmod.plugin.haunting.*,
+            vepmod.plugin.hallucination, vepmod.plugin.voice, game, photon
+        exclude vepmod.plugin.voice -> photon, photon -> vepmod.plugin.voice
+        include vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination with {
+            title 'creates, removes, makes stare into a lens'
+        }
+        include vepmod.plugin.hallucination -> game with {
+            title "clones a player's visuals, kills the Victim"
+        }
+    }
+
+    view hallucination of vepmod.plugin.hallucination {
+        title 'Hallucination: components'
+        include *
+    }
+
+    view voice of vepmod.plugin.voice {
+        title 'Voice: components'
+        include *, vepmod.plugin.framework.speechDetector, vepmod.vad
+    }
+
+    view photography of vepmod.plugin.photography {
+        title 'Photography: components'
+        include *
+    }
+
+    view framework of vepmod.plugin.framework {
+        title 'VepFramework: components'
+        include *
+    }
+
+    view toolchain {
+        title 'Toolchain: checks, in-game tests and releases'
+        include developer, github, testProfile, toolchain, toolchain.*
+        exclude toolchain.bundleBuild, toolchain.inspection
+    }
+
+    view packaging {
+        title 'Toolchain: from the sources to Thunderstore'
+        include
+            developer, unityProject, thunderstore,
+            toolchain, toolchain.bundleBuild, toolchain.inspection, toolchain.buildRelease,
+            vepmod, vepmod.plugin, vepmod.vad, vepmod.whispralBundle, vepmod.hallucinationBundle
+    }
+
+    dynamic view hauntingFlow {
+        title 'A Haunting, from the Attachment to its end'
+        vepmod.plugin.whispral.enemy -> photon 'AttachmentRPC: attached'
+        photon -> vepmod.plugin.whispral.enemy 'on every client'
+        vepmod.plugin.whispral.enemy -> vepmod.plugin.haunting.hauntedState 'Attach; the first Attachment starts the Effects'
+        vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.imitations "Begin, on the Victim's client"
+        vepmod.plugin.haunting.imitations -> game 'hides and mutes the Imitated Players'
+        vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.whispers "Begin, on the Victim's client"
+        vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination.behaviour 'from the next frame, creates their Hallucinations one by one'
+        vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.dilatedPupils 'Apply, on the other clients'
+        vepmod.plugin.whispral.enemy -> photon 'AttachmentRPC: detached (after 240 s; Whispral stunned, killed or despawned; Victim tumbling or dead)'
+        photon -> vepmod.plugin.whispral.enemy 'on every client'
+        vepmod.plugin.whispral.enemy -> vepmod.plugin.haunting.hauntedState 'Detach; the last one stops the Effects'
+        vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.imitations 'End'
+        vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination.behaviour 'removes the Hallucinations'
+        vepmod.plugin.haunting.imitations -> game 'shows the Imitated Players again'
+        vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.whispers 'End: the Whisper fades out'
+        vepmod.plugin.haunting.hauntedState -> vepmod.plugin.haunting.dilatedPupils 'removes'
+    }
+
+    dynamic view stalkingFlow {
+        title "Stalking, up to the Lunge and the Victim's death"
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.movement "on the Victim's client: sprints to within 5 m of them"
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.body 'stares'
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.movement 'walks on to within 3 m, then stops'
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.gazeAndLunge 'a Gaze lands: flees 2 s later, no Lunge'
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.lethalOption 'without a Gaze: is the option on?'
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.gazeAndLunge 'counts 5 s, paused out of sight'
+        vepmod.plugin.hallucination.gazeAndLunge -> game 'dead-teammate effect, at each start or resume'
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.movement 'Lunge, the Victim within 5 m: sprints at them'
+        vepmod.plugin.hallucination.behaviour -> game 'screen glitch, camera forced onto its face'
+        vepmod.plugin.hallucination.behaviour -> vepmod.plugin.hallucination.mimic 'speaks a Mimic'
+        vepmod.plugin.hallucination.behaviour -> game 'kills the Victim 1 s later'
+        vepmod.plugin.whispral.enemy -> game 'on the Master: sees the Victim disabled, so dead'
+        vepmod.plugin.whispral.enemy -> photon 'AttachmentRPC: detached'
+    }
+
+    dynamic view voiceSampleFlow {
+        title 'A Voice Sample, from the microphone to every client'
+        vepmod.plugin.voice.sharing -> vepmod.plugin.voice.recorder 'requests a Capture, every 10 to 30 s by default'
+        photon -> vepmod.plugin.voice.recorder 'microphone frames, on the voice thread'
+        vepmod.plugin.voice.sharing -> vepmod.plugin.voice.recorder 'takes the Capture, checks its duration'
+        vepmod.plugin.voice.sharing -> vepmod.plugin.framework.speechDetector 'checks for speech'
+        vepmod.plugin.voice.sharing -> vepmod.plugin.voice.banks "saves in the player's own Voice Bank"
+        vepmod.plugin.voice.banks -> vepmod.voiceBankFiles 'writes the WAV'
+        vepmod.plugin.voice.sharing -> photon 'ReceiveVoiceSampleChunk: 8 KB every 0.125 s'
+        photon -> vepmod.plugin.voice.sharing 'on every other client'
+        vepmod.plugin.voice.sharing -> vepmod.plugin.voice.banks "saves in the speaker's Voice Bank"
+        vepmod.plugin.voice.banks -> vepmod.voiceBankFiles 'writes the WAV'
+    }
+
+    dynamic view mimicFlow {
+        title 'A Mimic the Master asks for'
+        vepmod.plugin.whispral.enemy -> photon 'MimicRPC, every 8 to 15 s by default'
+        photon -> vepmod.plugin.whispral.enemy "on the Victim's client alone"
+        vepmod.plugin.whispral.enemy -> vepmod.plugin.haunting.imitations 'which Hallucination speaks?'
+        vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination.behaviour 'leaves out one that is Stalking, unless it already flees'
+        vepmod.plugin.haunting.imitations -> vepmod.plugin.voice.banks 'keeps those whose Imitated Player has a Voice Sample'
+        vepmod.plugin.whispral.enemy -> vepmod.plugin.hallucination.mimic 'PlayMimic'
+        vepmod.plugin.hallucination.mimic -> vepmod.plugin.voice.banks 'picks a Voice Sample at random'
+        vepmod.plugin.voice.banks -> vepmod.voiceBankFiles 'reads the WAV'
+        vepmod.plugin.hallucination.mimic -> game 'plays it filtered, muffled by walls'
+        vepmod.plugin.hallucination.body -> vepmod.plugin.hallucination.mimic 'moves the head to the voice; nearby Hallucinations turn to it'
+    }
+
+    dynamic view photoFlow {
+        title 'A Photo, from the press or the Shock'
+        vepmod.plugin.photography.photoCamera -> photon 'press: RequestPhotoRPC'
+        photon -> vepmod.plugin.photography.photoCamera 'on the Master'
+        game -> vepmod.plugin.photography.photoCamera 'or a Shock, which the Master alone acts on'
+        vepmod.plugin.photography.photoCamera -> vepmod.plugin.photography.film 'a Photo left, 3 s after the last? If empty, EmptyFilmRPC to the player'
+        vepmod.plugin.photography.photoCamera -> photon 'PhotosLeftRPC, then TakePhotoRPC or TakeShockPhotoRPC'
+        photon -> vepmod.plugin.photography.photoCamera 'on every client'
+        vepmod.plugin.photography.photoCamera -> vepmod.plugin.photography.photo "on the Photographer's client: freezes the lens pose"
+        vepmod.plugin.photography.photoCamera -> vepmod.plugin.photography.flash 'on every client, for a press'
+        vepmod.plugin.photography.photo -> vepmod.plugin.photography.photoRender 'at the end of the frame'
+        vepmod.plugin.photography.photoRender -> vepmod.plugin.haunting.imitations 'if Haunted: StareInto the lens'
+        vepmod.plugin.haunting.imitations -> vepmod.plugin.hallucination.lensStare 'stare and Altered look, for one frame'
+        vepmod.plugin.photography.photoRender -> game 'renders the level'
+        vepmod.plugin.photography.photoRender -> vepmod.plugin.hallucination.lensStare 'asks where the eyes are to darken around them, then ends the stare'
+        vepmod.plugin.photography.photo -> vepmod.photoFiles 'saves the PNG'
+        vepmod.plugin.photography.photo -> game "shows it on the Photographer's screen for 4 s"
+    }
+
+    dynamic view releaseFlow {
+        title 'A release'
+        developer -> toolchain.releaseStart 'from develop, or a hotfix branch'
+        toolchain.releaseStart -> github 'pushes the release or hotfix branch, opens its PR against main'
+        github -> toolchain.check 'checks the PR'
+        developer -> github 'merges the PR with a merge commit'
+        developer -> toolchain.releaseFinish 'from main'
+        toolchain.releaseFinish -> toolchain.buildRelease 'builds the zip in dist/'
+        toolchain.releaseFinish -> github 'pushes the tag, main merged into develop'
+        developer -> thunderstore 'uploads the zip by hand'
+    }
+}
