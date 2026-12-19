@@ -58,9 +58,13 @@ if (!hotfix && git("branch", "--all", "--list", releaseBranch, `origin/${release
 
 // Written by hand for the players, unlike the root CHANGELOG.md: it is the one Thunderstore shows.
 const playersChangelog = "thunderstore/CHANGELOG.md";
-const entries = existsSync(playersChangelog) ? readFileSync(playersChangelog, "utf8").split(/\r?\n/) : [];
-if (!entries.includes(`## ${version}`)) {
-    fail(`${playersChangelog} has no "## ${version}" section: write what changes for the players first.`);
+const sections = existsSync(playersChangelog) ? readFileSync(playersChangelog, "utf8").split(/^## /m) : [];
+const isWritten = sections.some((section) => {
+    const [title, ...lines] = section.split(/\r?\n/);
+    return title.trim() === version && lines.some((line) => line.trim() !== "");
+});
+if (!isWritten) {
+    fail(`${playersChangelog} has no "## ${version}" section, or an empty one: write what changes for the players first.`);
 }
 
 console.log(`Releasing ${version} from ${releaseBranch}.`);
