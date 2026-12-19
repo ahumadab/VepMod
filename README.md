@@ -37,8 +37,8 @@ them with the other players in the lobby and keeps the latest ones on each playe
 
 ## Documentation
 
-- [Wiki](WIKI.md): the rules and options in detail, spoilers included
-- [Changelog](CHANGELOG.md): the technical one; players read [the Thunderstore one](thunderstore/CHANGELOG.md)
+- [Wiki](WIKI.md): how the mod works, spoilers included
+- [Changelog](thunderstore/CHANGELOG.md): what each version brings to the players
 - [Architecture](docs/architecture/README.md): the mod's parts and main flows, as C4 diagrams
 - [VAD integration](docs/vad-integration.md): voice activity detection, benchmark methodology and results, packaging
 
