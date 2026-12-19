@@ -37,7 +37,7 @@ public static class ConfigRanges
     public static readonly RangeValue<float> AudioMinDuration = RangeValue.Float(0.1f, 2f, 0.3f);
 }
 
-[BepInPlugin("com.vep.vepMod", "VepMod", "2.1.2")]
+[BepInPlugin("com.vep.vepMod", "VepMod", "2.2.0")]
 [BepInDependency("REPOLib")]
 public class VepMod : BaseUnityPlugin
 {
@@ -99,8 +99,9 @@ public class VepMod : BaseUnityPlugin
 #if DEBUG
         if (ConfigEnableDevTools.Value)
         {
-            gameObject.AddComponent<HallucinationDevTools>();
-            Logger.LogInfo("VepMod dev tools enabled (keypad: Num0 spawn, NumEnter HUD).");
+            gameObject.AddComponent<DevTools>();
+            gameObject.AddComponent<HurtWitness>();
+            Logger.LogInfo("VepMod dev tools enabled.");
         }
 #endif
 

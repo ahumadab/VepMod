@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -83,6 +83,38 @@ test("refuses a version whose release branch exists", (t) => {
 
     assert.notEqual(run.status, 0);
     assert.match(run.stderr, /release\/1\.1\.0 already exists/);
+});
+
+function pushPlayersChangelog(clone, text) {
+    mkdirSync(join(clone, "thunderstore"));
+    writeFileSync(join(clone, "thunderstore", "CHANGELOG.md"), text);
+    git(clone, "add", ".");
+    git(clone, "commit", "-q", "-m", "docs: players' changelog");
+    git(clone, "push", "-q", "origin", "develop");
+}
+
+for (const [name, text] of [
+    ["does not describe", "# Changelog\n\n## 1.0.0\n\n- A change.\n"],
+    ["leaves empty", "# Changelog\n\n## 1.1.0\n\n## 1.0.0\n\n- A change.\n"],
+]) {
+    test(`refuses a version the players' changelog ${name}`, (t) => {
+        const clone = cloneOnDevelop(t);
+        pushPlayersChangelog(clone, text);
+
+        const run = releaseStartIn(clone, "1.1.0");
+
+        assert.notEqual(run.status, 0);
+        assert.match(run.stderr, /thunderstore\/CHANGELOG\.md has no "## 1\.1\.0" section, or an empty one/);
+    });
+}
+
+test("accepts a version the players' changelog describes", (t) => {
+    const clone = cloneOnDevelop(t);
+    pushPlayersChangelog(clone, "# Changelog\n\n## 1.1.0\n\n- A change.\n");
+
+    const run = releaseStartIn(clone, "1.1.0");
+
+    assert.match(run.stdout, /Releasing 1\.1\.0 from release\/1\.1\.0/);
 });
 
 test("refuses a hotfix branch not cut from main", (t) => {

@@ -14,6 +14,7 @@ public static class HallucinationPrefabLoader
     private const string PrefabName = "MyDroid";
     private const string EmbeddedBundleResourceName = "VepMod.Resources.vepmod_prefabs";
     private const string WhisperSoundPrefix = "Whisper";
+    private const string AlteredLookAsset = "Altered Look - Shadow";
     private static readonly VepLogger LOG = VepLogger.Create(nameof(HallucinationPrefabLoader));
 
     private static AssetBundle? _bundle;
@@ -22,6 +23,11 @@ public static class HallucinationPrefabLoader
 
     /// <summary>Empty until the bundle has loaded, and in a bundle built without them.</summary>
     public static AudioClip[] WhisperSounds { get; private set; } = Array.Empty<AudioClip>();
+
+    /// <summary>Null until the bundle has loaded, and in a bundle built without it.</summary>
+    public static Material? AlteredLook { get; private set; }
+
+    public static string AlteredLookName => AlteredLook ? AlteredLook!.name : "none, the usual body";
 
     public static bool IsAvailable => Prefab != null;
 
@@ -112,6 +118,15 @@ public static class HallucinationPrefabLoader
 
         WhisperSounds = whisperSounds.ToArray();
         LOG.Info($"{WhisperSounds.Length} Whisper sounds loaded from the bundle");
+
+        var lookRequest = _bundle.LoadAssetAsync<Material>(AlteredLookAsset);
+        yield return lookRequest;
+
+        AlteredLook = lookRequest.asset as Material;
+        if (!AlteredLook)
+        {
+            LOG.Warning($"No {AlteredLookAsset} in the bundle: Hallucinations keep their usual body on Photos");
+        }
 
         var assetRequest = _bundle.LoadAssetAsync<GameObject>(PrefabName);
         yield return assetRequest;

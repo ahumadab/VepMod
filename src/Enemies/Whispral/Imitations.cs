@@ -162,6 +162,24 @@ public sealed class Imitations : MonoBehaviourPunCallbacks
         return speaker;
     }
 
+    /// <summary>
+    ///     Every spawned Hallucination stares into a lens until the returned object is disposed, which belongs to the same
+    ///     frame. Call it once the frame's animations have run: they would undo part of it.
+    /// </summary>
+    /// <param name="lens">Where the lens is, and where it faces.</param>
+    internal LensStare StareInto(Pose lens)
+    {
+        if (LOG.DebugEnabled) LogImitatedPlayers(lens);
+
+        var stare = new LensStare(lens);
+        foreach (var imitation in _imitations.Values)
+        {
+            if (imitation.Hallucination) stare.Add(imitation.Hallucination!);
+        }
+
+        return stare;
+    }
+
     public bool IsImitatedPlayer(PlayerAvatar player)
     {
         return _imitations.ContainsKey(player);
@@ -194,6 +212,25 @@ public sealed class Imitations : MonoBehaviourPunCallbacks
         }
 
         return false;
+    }
+
+    private void LogImitatedPlayers(Pose lens)
+    {
+        foreach (var (imitatedPlayer, imitation) in _imitations)
+        {
+            if (!imitatedPlayer || !imitation.Root) continue;
+
+            var drawn = 0;
+            imitation.Root.GetComponentsInChildren(RendererBuffer);
+            foreach (var renderer in RendererBuffer)
+            {
+                if (renderer.enabled && !renderer.forceRenderingOff) drawn++;
+            }
+
+            var toPlayer = imitatedPlayer.transform.position + Vector3.up - lens.position;
+            LOG.Debug($"{imitatedPlayer.playerName} is imitated, {drawn} renderers drawn, really {toPlayer.magnitude:F1} m " +
+                      $"from the lens and {Vector3.Angle(lens.forward, toPlayer):F0}° off its axis");
+        }
     }
 
     private void EndImitation(PlayerAvatar imitatedPlayer, Imitation imitation)
