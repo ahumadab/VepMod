@@ -1,0 +1,15 @@
+# Changelog
+
+## 2.2.0
+
+**Smile: the game's cameras now take real photos.**
+
+- Grab the manor's old camera or the small arctic one, aim the lens and press E. The photo is saved in the `REPO` folder
+  of your Windows pictures.
+- Turn the lens towards yourself for a selfie with your friends.
+- Throw a camera: a hard enough knock takes a photo too.
+- Yellowed black and white at the manor, full colour in the arctic. Three photos per camera.
+
+And a few surprises, which we'll let you discover.
+
+Update together: everyone in the lobby needs the same version, host included.

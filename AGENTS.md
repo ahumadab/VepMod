@@ -61,11 +61,18 @@ Gitflow, with `develop` as the default branch:
   has reviewed the branch.
 - `release/<version>` and `hotfix/<slug>` merge into `main`, then back into `develop`.
 
-To publish a version, run `npm run release:start [version]` from an up-to-date `develop` (or a `hotfix/<slug>` cut from
-`main`): it commits the version bump and the `CHANGELOG.md` on `release/<version>` and opens its PR against `main`.
-Merge that PR with a merge commit, never a squash, then run `npm run release:finish` from an up-to-date `main`: it
-builds `dist/VieuxPoulpe-VepMod-<version>.zip`, tags the version and merges `main` back into `develop`. Uploading the zip
-to Thunderstore stays manual. Both take `--dry-run`.
+The Thunderstore page has its own files, in `thunderstore/`: `README.md`, `CHANGELOG.md` and the manifest's description
+are written for players and promotional; that `README.md` tells them that their voices are recorded. The root `README.md`
+and `CHANGELOG.md` are GitHub's. The Altered look is a secret: no page for players, `WIKI.md` included, states it, hints
+at it or links to the root `CHANGELOG.md`, which may name it; "surprises" is the most they say.
+
+To publish a version, first write its `## <version>` section in `thunderstore/CHANGELOG.md`, merged into `develop` or
+committed on the hotfix branch (`release:start` refuses without it), and bring the "New in" section of
+`thunderstore/README.md` up to date. Then run `npm run release:start [version]` from an up-to-date `develop` (or a
+`hotfix/<slug>` cut from `main`): it commits the version bump and the `CHANGELOG.md` on `release/<version>` and opens
+its PR against `main`. Merge that PR with a merge commit, never a squash, then run `npm run release:finish` from an
+up-to-date `main`: it builds `dist/VieuxPoulpe-VepMod-<version>.zip`, tags the version and merges `main` back into
+`develop`. Uploading the zip to Thunderstore stays manual. Both take `--dry-run`.
 
 ## Agent skills
 

@@ -25,8 +25,8 @@ $requiredFiles = @(
     @{ Source = Join-Path $OutputDir "$ProjectName.dll";                        Dest = "$ProjectName.dll" },
     @{ Source = Join-Path $OutputDir "WebRtcVadSharp.dll";                      Dest = "WebRtcVadSharp.dll" },
     @{ Source = Join-Path $OutputDir "WebRtcVad.dll";                           Dest = "WebRtcVad.dll" },
-    @{ Source = Join-Path $PSScriptRoot "CHANGELOG.md";                         Dest = "CHANGELOG.md" },
-    @{ Source = Join-Path $PSScriptRoot "README.md";                            Dest = "README.md" },
+    @{ Source = Join-Path $PSScriptRoot "thunderstore\CHANGELOG.md";            Dest = "CHANGELOG.md" },
+    @{ Source = Join-Path $PSScriptRoot "thunderstore\README.md";               Dest = "README.md" },
     @{ Source = Join-Path $PSScriptRoot "thunderstore\manifest.json";           Dest = "manifest.json" },
     @{ Source = Join-Path $PSScriptRoot "Ressources\$ProjectName.repobundle";   Dest = "$ProjectName.repobundle" },
     @{ Source = Join-Path $PSScriptRoot "thunderstore\icon.png";                Dest = "icon.png" }

@@ -1,37 +1,54 @@
+![SMILE: R.E.P.O.'s cameras now take real photos](thunderstore/Patchnote/banner.jpg)
+
 # VepMod
 
-A new enemy that makes you hallucinate your teammates.
+A multiplayer mod for R.E.P.O. A new monster makes you hallucinate your teammates, and the game's cameras take real
+photos.
+
+Players: install it from Thunderstore with your mod manager. Everyone in the lobby needs the same version, host included.
+It depends on [REPOLib](https://thunderstore.io/c/repo/p/Zehs/REPOLib/).
 
 ## The Whispral
 
-When it catches you, your teammates vanish. Instead, you see strange figures that look just like them - same colors,
-same names.
-They wander around. Sometimes they stare at you. And they speak with your friends' actual voices.
+The Whispral is an invisible enemy. When it catches you, your teammates vanish. Instead, you see strange figures that
+look just like them: same colours, same names. They wander around. Sometimes they stare at you. And they speak with your
+friends' actual voices.
+
+Look at them when they stare: one you never notice can kill you. The host can turn that off with the
+`Lethal Hallucinations` option.
 
 ## The Photo Cameras
 
 The manor's old camera and the small arctic one now take photos. Hold one, aim its lens and press the Interact key
 (E by default): the Photo shows at the bottom right of your screen and is saved in the `REPO` folder of your Windows
-pictures. Turn the lens towards yourself for a selfie. The manor's camera gives yellowed black and white Photos, the
-arctic one gives colour Photos. Only you get the Photo. Each Photo Camera takes 3 Photos, at least 3 seconds apart, and
-is never refilled: once it is empty, the key only clicks. The mod never deletes a Photo: they stay on your disk until
-you delete them yourself.
+pictures. Turn the lens towards yourself for a selfie.
 
-A shock that damages a Photo Camera takes a Photo too, for whoever held it last: throw it, and you get the picture.
+- The manor's camera gives yellowed black and white Photos, the arctic one gives colour Photos.
+- Each Photo Camera takes 3 Photos, at least 3 seconds apart, and is never refilled. Once it is empty, the key only
+  clicks.
+- A shock that damages a Photo Camera takes a Photo too, for whoever held it last: throw it, and you get the picture.
+- Only you get your Photos. The mod never deletes them.
 
-## Features
+## Voice recordings
 
-- Hallucinations mimic your teammates
-- Uses real voice recordings from your lobby
-- They stalk and watch you
-- Full multiplayer support
-- The game's two cameras take real photos, alone or with friends
+To make the Hallucinations speak, the mod records short clips of the players' voices from the game's voice chat, shares
+them with the other players in the lobby and keeps the latest ones on each player's PC, in the game's
+`REPO_Data/AudioFiles` folder. Deleting that folder is safe.
 
-## Requirements
+## Documentation
 
-- [REPOLib](https://thunderstore.io/c/repo/p/Zehs/REPOLib/)
+- [Wiki](WIKI.md): how the mod works, spoilers included
+- [Changelog](thunderstore/CHANGELOG.md): what each version brings to the players
+- [Architecture](docs/architecture/README.md): the mod's parts and main flows, as C4 diagrams
+- [VAD integration](docs/vad-integration.md): voice activity detection, benchmark methodology and results, packaging
 
-## Developer Documentation
+## Development
 
-- [Architecture](docs/architecture/README.md) — the mod's parts and main flows, as C4 diagrams
-- [VAD Integration](docs/vad-integration.md) — voice activity detection: benchmark methodology and results, fail-open, packaging
+```powershell
+npm install                         # installs the git hooks
+./build-dev.ps1 -DeployTo <profile> # debug build, copied into a Thunderstore profile
+npm run check                       # what the hooks and the CI run
+```
+
+[AGENTS.md](AGENTS.md) describes the in-game tests, the git workflow and how to publish a version.
+[CODING_STANDARDS.md](CODING_STANDARDS.md) holds the code rules.
