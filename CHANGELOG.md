@@ -1,5 +1,22 @@
 # Changelog
 
+# [2.2.0](https://github.com/ahumadab/VepMod/compare/2.1.2...2.2.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* **dev:** switch the dev pages with the left and right arrows too ([#172](https://github.com/ahumadab/VepMod/issues/172)) ([f555554](https://github.com/ahumadab/VepMod/commit/f555554e6eb82243aedaef43ca87e4d87972deb9))
+
+
+### Features
+
+* **dev-tools:** show one page of keys per domain ([#158](https://github.com/ahumadab/VepMod/issues/158)) ([#163](https://github.com/ahumadab/VepMod/issues/163)) ([10e24e1](https://github.com/ahumadab/VepMod/commit/10e24e1ccbcc1a9ec2e67fb44cfb7efddcbf0ebf))
+* **photography:** the game's photo cameras take Photos ([#147](https://github.com/ahumadab/VepMod/issues/147)) ([#156](https://github.com/ahumadab/VepMod/issues/156)) ([9e3bb70](https://github.com/ahumadab/VepMod/commit/9e3bb70d2181daf1abb5004fd1bac4a68254c089)), closes [#148](https://github.com/ahumadab/VepMod/issues/148) [#148](https://github.com/ahumadab/VepMod/issues/148) [#148](https://github.com/ahumadab/VepMod/issues/148) [#148](https://github.com/ahumadab/VepMod/issues/148) [#150](https://github.com/ahumadab/VepMod/issues/150) [#150](https://github.com/ahumadab/VepMod/issues/150) [#150](https://github.com/ahumadab/VepMod/issues/150) [#152](https://github.com/ahumadab/VepMod/issues/152) [#150](https://github.com/ahumadab/VepMod/issues/150) [#149](https://github.com/ahumadab/VepMod/issues/149) [#149](https://github.com/ahumadab/VepMod/issues/149) [#149](https://github.com/ahumadab/VepMod/issues/149) [#153](https://github.com/ahumadab/VepMod/issues/153) [#153](https://github.com/ahumadab/VepMod/issues/153) [#152](https://github.com/ahumadab/VepMod/issues/152) [#152](https://github.com/ahumadab/VepMod/issues/152) [#151](https://github.com/ahumadab/VepMod/issues/151) [#151](https://github.com/ahumadab/VepMod/issues/151) [#151](https://github.com/ahumadab/VepMod/issues/151) [#151](https://github.com/ahumadab/VepMod/issues/151) [#154](https://github.com/ahumadab/VepMod/issues/154) [#154](https://github.com/ahumadab/VepMod/issues/154) [#154](https://github.com/ahumadab/VepMod/issues/154) [#154](https://github.com/ahumadab/VepMod/issues/154) [#154](https://github.com/ahumadab/VepMod/issues/154) [#154](https://github.com/ahumadab/VepMod/issues/154) [#154](https://github.com/ahumadab/VepMod/issues/154)
+* **release:** give Thunderstore its own promotional page and players' changelog ([#173](https://github.com/ahumadab/VepMod/issues/173)) ([75e7372](https://github.com/ahumadab/VepMod/commit/75e73721850ae550c34385d1319c14ac9a97e4b9))
+* **tooling:** hide the periodic Hallucination lines and filter test-log by feature ([#169](https://github.com/ahumadab/VepMod/issues/169)) ([aca80c0](https://github.com/ahumadab/VepMod/commit/aca80c0116bdf69fd1f604bd68e431090a0fed71))
+* **tooling:** render an Altered look on the Hallucination without the game ([#159](https://github.com/ahumadab/VepMod/issues/159)) ([#164](https://github.com/ahumadab/VepMod/issues/164)) ([e94c1fe](https://github.com/ahumadab/VepMod/commit/e94c1fe18cf083ee23568ccc7c3ed03acacd0a15))
+* **tooling:** start the game and check each instance reaches the main menu ([#160](https://github.com/ahumadab/VepMod/issues/160)) ([#166](https://github.com/ahumadab/VepMod/issues/166)) ([35bf738](https://github.com/ahumadab/VepMod/commit/35bf738384466d7c774a48eb24e85c24684564b7))
+
 ## [2.1.2](https://github.com/ahumadab/VepMod/compare/2.1.1...2.1.2) (2026-11-05)
 
 
