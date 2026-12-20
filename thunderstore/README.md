@@ -2,6 +2,8 @@
 
 **Your friends are right behind you. Or something that looks like them.**
 
+[![Watch the VepMod trailer on YouTube](https://raw.githubusercontent.com/ahumadab/VepMod/main/thunderstore/Patchnote/trailer.webp)](https://youtu.be/-vrfKmPXgQw)
+
 VepMod brings a new monster to R.E.P.O., and turns the game's cameras into real ones.
 
 ## The Whispral

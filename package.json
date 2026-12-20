@@ -1,6 +1,6 @@
 {
   "name": "repovepmod",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "A new enemy that makes you hallucinate your teammates.",
   "main": "index.js",
   "scripts": {

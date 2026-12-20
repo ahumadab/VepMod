@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/ahumadab/VepMod/compare/2.2.0...2.2.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **thunderstore:** spell ENTERTAINMENT right on the icon ([897d95b](https://github.com/ahumadab/VepMod/commit/897d95bdb696bc471450e8f6a0b0cc1137acf4d8))
+
 # [2.2.0](https://github.com/ahumadab/VepMod/compare/2.1.2...2.2.0) (2026-12-19)
 
 
