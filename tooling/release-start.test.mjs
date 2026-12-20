@@ -115,6 +115,7 @@ test("accepts a version the players' changelog describes", (t) => {
     const run = releaseStartIn(clone, "1.1.0");
 
     assert.match(run.stdout, /Releasing 1\.1\.0 from release\/1\.1\.0/);
+    assert.match(run.stdout, /Would run: gh pr create --base main --title chore\(release\): 1\.1\.0 /);
 });
 
 test("refuses a hotfix branch not cut from main", (t) => {

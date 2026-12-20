@@ -1,11 +1,12 @@
 // A commit subject becomes the PR title, then a CHANGELOG entry: release-it parses it as a Conventional Commit, and it
 // uses the GLOSSARY.md terms like a comment does.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { avoidedWords } from "./comments.mjs";
 
-const conventional = /^(?:Merge |Revert "|(?:feat|fix|refactor|docs|chore|test|perf|build|ci|style|revert)(?:\([\w.-]+\))?!?: \S)/;
+// Every commit takes a scope, merges included: git's default "Merge branch …" is refused, so a merge needs -m.
+const conventional = /^(?:Revert "|(?:feat|fix|refactor|docs|chore|test|perf|build|ci|style|revert)\([\w.-]+\)!?: \S)/;
 
 export function subjectProblem(subject, glossary) {
     if (!conventional.test(subject)) {
@@ -36,10 +37,12 @@ export function rpcBreakProblem(stagedDiff, message) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const message = readFileSync(process.argv[2], "utf8");
     const subject = message.split("\n")[0].replace(/\r$/, "");
+    // A merge stages the other branch's changes, already checked by its own commits.
+    const merging = spawnSync("git", ["rev-parse", "-q", "--verify", "MERGE_HEAD"]).status === 0;
     const stagedDiff = execFileSync("git", ["diff", "--cached", "--", "*.cs"], { encoding: "utf8" });
     const problem =
         subjectProblem(subject, readFileSync("GLOSSARY.md", "utf8")) ??
-        (subject.startsWith("Merge ") ? null : rpcBreakProblem(stagedDiff, message));
+        (merging ? null : rpcBreakProblem(stagedDiff, message));
     if (problem) {
         console.error(problem);
         process.exit(1);

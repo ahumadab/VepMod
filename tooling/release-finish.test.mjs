@@ -81,7 +81,7 @@ test("in a dry run, builds, tags and merges into develop only on paper", (t) => 
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stdout, /Would run: powershell .*build-release\.ps1 -Version 1\.1\.0/);
     assert.match(run.stdout, /Would run: git push origin 1\.1\.0/);
-    assert.match(run.stdout, /Would run: git merge --no-ff --no-edit main/);
+    assert.match(run.stdout, /Would run: git merge --no-ff -m chore\(release\): merge 1\.1\.0 back into develop main/);
     assert.equal(git(clone, "tag", "--list"), "");
     assert.equal(git(clone, "branch", "--show-current").trim(), "main");
 });
