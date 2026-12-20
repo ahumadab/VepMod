@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1
+
+The mod's icon is now spelled right. Nothing changes in game: 2.2.0 and 2.2.1 play together.
+
 ## 2.2.0
 
 **Smile: the game's cameras now take real photos.**
