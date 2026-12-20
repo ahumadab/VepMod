@@ -68,7 +68,7 @@ at it or links to the root `CHANGELOG.md`, which may name it; "surprises" is the
 
 To publish a version, first write its `## <version>` section in `thunderstore/CHANGELOG.md`, merged into `develop` or
 committed on the hotfix branch (`release:start` refuses without it), and bring the "New in" section of
-`thunderstore/README.md` up to date. Then run `npm run release:start [version]` from an up-to-date `develop` (or a
+`thunderstore/README.md` up to date; `npm run preview:thunderstore` shows that page as Thunderstore renders it. Then run `npm run release:start [version]` from an up-to-date `develop` (or a
 `hotfix/<slug>` cut from `main`): it commits the version bump and the `CHANGELOG.md` on `release/<version>` and opens
 its PR against `main`. Merge that PR with a merge commit, never a squash, then run `npm run release:finish` from an
 up-to-date `main`: it builds `dist/VieuxPoulpe-VepMod-<version>.zip`, tags the version and merges `main` back into
