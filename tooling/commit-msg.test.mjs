@@ -4,12 +4,12 @@ import { rpcBreakProblem, subjectProblem } from "./commit-msg.mjs";
 
 const glossary = "_Avoid_: Droid, debuff";
 
-test("accepts Conventional Commit subjects and git's own revert subject", () => {
+test("accepts Conventional Commit subjects with a scope", () => {
     for (const subject of [
         "feat(recorder): Voice Samples from voice frames (#42)",
         "chore(tooling)!: drop Node 18",
         "chore(release): merge 1.2.0 back into develop",
-        'Revert "feat(recorder): Voice Samples"',
+        "revert(recorder): Voice Samples",
     ]) {
         assert.equal(subjectProblem(subject, glossary), null, subject);
     }
@@ -22,6 +22,7 @@ test("rejects subjects release-it cannot parse", () => {
         "feature(recorder): x",
         "fix: no scope",
         "Merge branch 'main' into develop",
+        'Revert "feat(recorder): Voice Samples"',
     ]) {
         assert.match(subjectProblem(subject, glossary), /Conventional Commit/, subject);
     }
