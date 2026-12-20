@@ -1,5 +1,4 @@
-// npm run preview:thunderstore: renders thunderstore/README.md with Thunderstore's own Markdown, into
-// dist/thunderstore-preview.html, before a release puts it online.
+// npm run preview:thunderstore (AGENTS.md, Git workflow).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,10 +8,10 @@ const fromMain = /https:\/\/raw\.githubusercontent\.com\/ahumadab\/VepMod\/main\
 
 export function previewProblems(html, exists) {
     const missing = [...html.matchAll(fromMain)].map((match) => match[1]).filter((path) => !exists(path));
-    // Thunderstore prints the tags it does not allow (<video>, <iframe>…) as text.
-    const escaped = html.match(/&lt;\/?[a-z]+/gi) ?? [];
+    // Thunderstore prints raw HTML (<video>, <iframe>…) as text; inside code, a tag is meant as text.
+    const escaped = html.replace(/<code>[\s\S]*?<\/code>/g, "").match(/&lt;\/?[a-z]+/gi) ?? [];
     return [
-        ...missing.map((path) => `${path} is neither on main nor in the working tree.`),
+        ...missing.map((path) => `${path} is missing from the working tree.`),
         ...escaped.map((tag) => `Thunderstore shows ${tag.replace("&lt;", "<")} as text.`),
     ];
 }
@@ -26,11 +25,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (!response.ok) throw new Error(`Thunderstore answered ${response.status}.`);
     const { html } = await response.json();
     const local = html.replace(fromMain, (url, path) => (existsSync(path) ? pathToFileURL(resolve(path)).href : url));
+    const output = resolve("dist/thunderstore-preview.html");
     mkdirSync("dist", { recursive: true });
     const style = "body{background:#1d1d2b;color:#ddd;font-family:sans-serif;max-width:900px;margin:auto}img{max-width:100%}";
     const page = `<!doctype html><meta charset="utf-8"><style>${style}</style>${local}`;
-    writeFileSync("dist/thunderstore-preview.html", page);
-    console.log(`Open ${resolve("dist/thunderstore-preview.html")}`);
+    writeFileSync(output, page);
+    console.log(`Open ${output}`);
     const problems = previewProblems(html, existsSync);
     for (const problem of problems) console.error(problem);
     if (problems.length > 0) process.exit(1);
