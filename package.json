@@ -11,7 +11,8 @@
     "format:check": "node tooling/check.mjs format",
     "test": "echo \"Error: no test specified\" && exit 1",
     "release:start": "node tooling/release-start.mjs",
-    "release:finish": "node tooling/release-finish.mjs"
+    "release:finish": "node tooling/release-finish.mjs",
+    "preview:thunderstore": "node tooling/thunderstore-preview.mjs"
   },
   "keywords": [],
   "author": "",

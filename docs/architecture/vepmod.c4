@@ -268,6 +268,9 @@ model {
         releaseFinish = script 'npm run release:finish' {
             description 'Zip, tag, merge back into develop. tooling/release-finish.mjs'
         }
+        thunderstorePreview = script 'npm run preview:thunderstore' {
+            description "The players' page as Thunderstore renders it, in dist/. tooling/thunderstore-preview.mjs"
+        }
         buildRelease = script 'Release build' {
             description 'The Thunderstore package, in dist/. build-release.ps1'
         }
@@ -419,6 +422,8 @@ model {
     developer -> toolchain.testLog 'runs'
     developer -> toolchain.releaseStart 'runs'
     developer -> toolchain.releaseFinish 'runs'
+    developer -> toolchain.thunderstorePreview 'runs'
+    toolchain.thunderstorePreview -> thunderstore 'renders the page with its Markdown'
     developer -> thunderstore 'uploads the package by hand'
     toolchain.gitHooks -> toolchain.check 'format on commit, everything on push'
     developer -> github 'opens and merges PRs'

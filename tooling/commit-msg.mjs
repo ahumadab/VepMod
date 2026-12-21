@@ -4,8 +4,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { avoidedWords } from "./comments.mjs";
+import { gitSucceeds } from "./release.mjs";
 
-const conventional = /^(?:Merge |Revert "|(?:feat|fix|refactor|docs|chore|test|perf|build|ci|style|revert)(?:\([\w.-]+\))?!?: \S)/;
+// Every commit takes a scope, merges and reverts included: git's default "Merge branch …" and "Revert …" are refused.
+const conventional = /^(?:feat|fix|refactor|docs|chore|test|perf|build|ci|style|revert)\([\w.-]+\)!?: \S/;
 
 export function subjectProblem(subject, glossary) {
     if (!conventional.test(subject)) {
@@ -36,10 +38,12 @@ export function rpcBreakProblem(stagedDiff, message) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const message = readFileSync(process.argv[2], "utf8");
     const subject = message.split("\n")[0].replace(/\r$/, "");
+    // A merge stages the other branch's changes, already checked by its own commits.
+    const merging = gitSucceeds("rev-parse", "-q", "--verify", "MERGE_HEAD");
     const stagedDiff = execFileSync("git", ["diff", "--cached", "--", "*.cs"], { encoding: "utf8" });
     const problem =
         subjectProblem(subject, readFileSync("GLOSSARY.md", "utf8")) ??
-        (subject.startsWith("Merge ") ? null : rpcBreakProblem(stagedDiff, message));
+        (merging ? null : rpcBreakProblem(stagedDiff, message));
     if (problem) {
         console.error(problem);
         process.exit(1);

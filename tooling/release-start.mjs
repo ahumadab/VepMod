@@ -73,8 +73,9 @@ if (!hotfix) run("git", ["switch", "--create", releaseBranch]);
 // which writes package.json.
 releaseIt([version, "--ci", ...(dryRun ? ["--dry-run", "--no-git.requireBranch", "--no-npm"] : [])]);
 
-// A squash merge leaves develop's commits out of main, so the two would diverge for good.
+// A squash merge leaves develop's commits out of main, so the two would diverge for good. GitHub writes the PR's title as
+// the merge commit's subject (the repository's merge_commit_title), so the title is a Conventional Commit too.
 const mergeAsCommit =
     "Merge this PR with a merge commit, never a squash: npm run release:finish then merges main back into develop.";
-run("gh", ["pr", "create", "--base", "main", "--fill", "--body", mergeAsCommit]);
+run("gh", ["pr", "create", "--base", "main", "--title", `chore(release): ${version}`, "--body", mergeAsCommit]);
 console.log(`${mergeAsCommit}\nOnce it is merged, run npm run release:finish from an up-to-date main.`);
