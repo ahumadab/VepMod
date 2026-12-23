@@ -47,4 +47,4 @@ And a few surprises, which we'll let you discover.
   voice chat, shares them with the other players in the lobby and keeps the latest ones on each player's PC, in the
   game's `REPO_Data/AudioFiles` folder. Delete that folder whenever you like.
 
-Questions, bugs, ideas: [GitHub](https://github.com/ahumadab/VepMod).
+Questions, bugs, ideas: [vepindustries.com/en/vepmod](https://vepindustries.com/en/vepmod).

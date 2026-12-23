@@ -28,7 +28,7 @@ run("git", ["switch", "develop"]);
 run("git", ["merge", "--ff-only", "origin/develop"], "develop has commits origin/develop lacks: reset it to origin/develop, then merge main into it.");
 run(
     "git",
-    ["merge", "--no-ff", "--no-edit", "main"],
+    ["merge", "--no-ff", "-m", `chore(release): merge ${version} back into develop`, "main"],
     "Merging main into develop conflicts: resolve the conflicts, run git commit, then git push origin develop.",
 );
 run("git", ["push", "origin", "develop"]);
