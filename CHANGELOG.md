@@ -1,5 +1,7 @@
 # Changelog
 
+## [2.2.2](https://github.com/ahumadab/VepMod/compare/2.2.1...2.2.2) (2026-12-23)
+
 ## [2.2.1](https://github.com/ahumadab/VepMod/compare/2.2.0...2.2.1) (2026-12-20)
 
 
